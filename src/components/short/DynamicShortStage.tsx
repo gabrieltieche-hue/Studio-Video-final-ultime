@@ -69,18 +69,22 @@ export const DynamicShortStage: React.FC<DynamicShortStageProps> = ({
 
   const seam = getLayoutSeam(t, layoutKeys, 0.22);
 
-  const wordCues: WordCue[] = useMemo(
-    () =>
-      (project.transcript || [])
-        .filter((w) => !w.isCut)
-        .map((w) => ({
+  const wordCues: WordCue[] = useMemo(() => {
+    const activeHi = (activeBeat.highlightWord || '').toLowerCase();
+    return (project.transcript || [])
+      .filter((w) => !w.isCut)
+      .map((w) => {
+        const cleanW = w.word.replace(/[^\p{L}\p{N}%€$]/gu, '').toLowerCase();
+        const isNum = /\d|%|\$|€/.test(w.word);
+        const matchesHi = Boolean(activeHi && cleanW.length >= 3 && activeHi.includes(cleanW));
+        return {
           text: w.word,
           start: w.start,
           end: w.end,
-          emph: false,
-        })),
-    [project.transcript]
-  );
+          emph: isNum || matchesHi,
+        };
+      });
+  }, [project.transcript, activeBeat.highlightWord]);
 
   const chunks = useMemo(
     () => buildSemanticCaptionChunks(wordCues, { maxWords: 4, maxChars: 24 }),
@@ -90,14 +94,15 @@ export const DynamicShortStage: React.FC<DynamicShortStageProps> = ({
 
   const beatLocalT = Math.max(0, t - activeBeat.from);
   const beatSpan = Math.max(0.5, activeBeat.to - activeBeat.from);
-  const gridShiftY = (t * 22) % 28;
+  const gridShiftY = (t * 20) % 28;
   const gridShiftX = Math.sin(t * 0.34) * 14;
-  const cutFlash = 1 - seg(beatLocalT, 0, 0.22);
+  const cutFlash = 1 - seg(beatLocalT, 0, 0.24);
+  const stageEnterScale = 0.985 + 0.015 * seg(beatLocalT, 0, 0.18);
 
-  // Upper motion stage comfortably respects top 220px & leaves generous bottom buffer above captions in both split and fullscreen
-  const stageTop = 210;
+  // Upper motion stage cleanly respects top 200px & gives fullscreen beats generous breathing room (200..1310) above y=1385 captions
+  const stageTop = 200;
   const stageHeight =
-    seam >= 1650 ? 1040 : seam > 300 ? Math.max(580, seam - 320) : 1000;
+    seam >= 1650 ? 1110 : seam > 300 ? Math.max(580, seam - 310) : 1040;
 
   return (
     <div
@@ -107,8 +112,8 @@ export const DynamicShortStage: React.FC<DynamicShortStageProps> = ({
       data-active-layout={activeBeat.layout}
       className={
         renderMode
-          ? 'relative w-[1080px] h-[1920px] overflow-hidden bg-[#F8F7F3] select-none'
-          : 'relative w-full h-full aspect-[9/16] rounded-[20px] overflow-hidden border border-[#E5E4DE] bg-[#F8F7F3] select-none'
+          ? 'relative w-[1080px] h-[1920px] overflow-hidden bg-[#F5F3EE] select-none'
+          : 'relative w-full h-full aspect-[9/16] rounded-[20px] overflow-hidden border border-[#E3DFD6] bg-[#F5F3EE] select-none'
       }
     >
       <div
@@ -117,16 +122,25 @@ export const DynamicShortStage: React.FC<DynamicShortStageProps> = ({
           height: '1920px',
           transform: renderMode ? undefined : `scale(${scale})`,
           transformOrigin: 'top left',
-          backgroundColor: look.id === 'papier' ? '#F8F7F3' : look.paper,
+          backgroundColor: look.id === 'papier' ? '#F5F3EE' : look.paper,
         }}
         className="relative overflow-hidden"
       >
-        {/* Paper Grain */}
+        {/* Subtle Warm Radial Paper Lighting + Tactile Paper Grain */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              look.id === 'poster'
+                ? 'radial-gradient(circle at 50% 28%, rgba(37,142,255,0.16), transparent 65%)'
+                : 'radial-gradient(circle at 50% 24%, rgba(255,255,255,0.68) 0%, rgba(245,243,238,0.15) 55%, rgba(214,209,198,0.22) 100%)',
+          }}
+        />
         {look.grain && (
-          <div className="absolute inset-0 paper-grain opacity-75 pointer-events-none" />
+          <div className="absolute inset-0 paper-grain opacity-85 pointer-events-none" />
         )}
 
-        {/* Warm Graph-Paper Grid (28px #E5E4DE) + Soft Ambient Spotlight */}
+        {/* Warm Graph-Paper Grid (28px #E3DFD6) + Soft Ambient Spotlight */}
         {seam > 200 && (
           <div
             className="absolute inset-x-0 top-0 overflow-hidden pointer-events-none"
@@ -136,30 +150,30 @@ export const DynamicShortStage: React.FC<DynamicShortStageProps> = ({
               className="absolute inset-0"
               style={{
                 backgroundImage:
-                  'linear-gradient(to right, #E5E4DE 1px, transparent 1px), linear-gradient(to bottom, #E5E4DE 1px, transparent 1px)',
+                  'linear-gradient(to right, rgba(20, 22, 27, 0.055) 1px, transparent 1px), linear-gradient(to bottom, rgba(20, 22, 27, 0.055) 1px, transparent 1px)',
                 backgroundSize: '28px 28px',
                 backgroundPosition: `${gridShiftX.toFixed(1)}px ${gridShiftY.toFixed(1)}px`,
               }}
             />
 
             <div
-              className="absolute w-[820px] h-[820px] rounded-full blur-[42px]"
+              className="absolute w-[840px] h-[840px] rounded-full blur-[44px]"
               style={{
-                left: `${(130 + Math.sin(t * 0.42) * 160).toFixed(1)}px`,
-                top: `${(seam * 0.25 - 120 + Math.cos(t * 0.34) * 120).toFixed(1)}px`,
+                left: `${(120 + Math.sin(t * 0.42) * 170).toFixed(1)}px`,
+                top: `${(seam * 0.24 - 130 + Math.cos(t * 0.34) * 120).toFixed(1)}px`,
                 background:
-                  'radial-gradient(circle, rgba(0,122,255,0.13) 0%, rgba(96,165,250,0.05) 45%, rgba(0,122,255,0) 72%)',
+                  'radial-gradient(circle, rgba(0,122,255,0.14) 0%, rgba(96,165,250,0.06) 45%, rgba(0,122,255,0) 72%)',
               }}
             />
 
             {/* Beat Transition Kinetic Light Sweep */}
             {cutFlash > 0.02 && (
               <div
-                className="absolute inset-y-0 w-[260px]"
+                className="absolute inset-y-0 w-[280px]"
                 style={{
-                  left: `${(-260 + (1 - cutFlash) * 1400).toFixed(1)}px`,
+                  left: `${(-280 + (1 - cutFlash) * 1450).toFixed(1)}px`,
                   background:
-                    'linear-gradient(90deg, rgba(255,255,255,0), rgba(0,122,255,0.15), rgba(255,255,255,0))',
+                    'linear-gradient(90deg, rgba(255,255,255,0), rgba(0,122,255,0.16), rgba(255,255,255,0))',
                   transform: 'skewX(-18deg)',
                   opacity: cutFlash,
                 }}
@@ -177,7 +191,7 @@ export const DynamicShortStage: React.FC<DynamicShortStageProps> = ({
               top: `${seam.toFixed(1)}px`,
               borderTopLeftRadius: seam > 20 ? '36px' : '0px',
               borderTopRightRadius: seam > 20 ? '36px' : '0px',
-              boxShadow: seam > 20 ? '0 -18px 42px rgba(20, 22, 27, 0.14)' : 'none',
+              boxShadow: seam > 20 ? '0 -18px 42px rgba(20, 22, 27, 0.16)' : 'none',
             }}
           >
             <FullBleedBottomStage
@@ -201,6 +215,8 @@ export const DynamicShortStage: React.FC<DynamicShortStageProps> = ({
             zIndex: 20,
             top: `${stageTop}px`,
             height: `${stageHeight.toFixed(0)}px`,
+            transform: `scale(${stageEnterScale.toFixed(4)})`,
+            transformOrigin: 'center center',
           }}
         >
           <UniversalMelvynxScene

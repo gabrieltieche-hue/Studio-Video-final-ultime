@@ -17,7 +17,7 @@
   "versions": [
     {
       "version": "v1",
-      "createdAt": "2026-11-21T11:04:17.745Z",
+      "createdAt": "2026-11-27T15:26:52.966Z",
       "status": "done",
       "duration": 53.77,
       "fps": 25,
@@ -1650,7 +1650,7 @@
     }
   ],
   "styleProfile": {
-    "name": "Papier signature (@alex.decode)",
+    "name": "Papier signature (Studio)",
     "fontFamily": "\"Bricolage Grotesque\", sans-serif",
     "accentColor": "#258EFF",
     "textColor": "#14161B",
