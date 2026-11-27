@@ -1,7 +1,14 @@
 import express, { type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { GoogleGenAI } from '@google/genai';
+import { ThinkingLevel, Type } from '@google/genai';
+import {
+  DEFAULT_GEMINI_MODEL,
+  createGeminiClient,
+  extractJsonFromModelText,
+  generateContentWithRetry,
+  isGeminiConfigured,
+} from './geminiClient';
 import { getAllProjects, getProject } from './storageManager';
 import {
   SOCIAL_PACKS_DIR,
@@ -691,15 +698,13 @@ export function createSocialRouter(): express.Router {
       .slice(0, 5)
       .map((p) => p.title)
       .join(' | ');
-    const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-
-    if (!apiKey) {
+    if (!isGeminiConfigured()) {
       res.json({ kit: current, generatedBy: 'template' });
       return;
     }
 
     try {
-      const ai = new GoogleGenAI({ apiKey });
+      const ai = createGeminiClient();
       const prompt = `Tu es directeur de marque pour un créateur vidéo francophone de Shorts / Reels / TikTok.
 Sujets actuels des vidéos : ${sampleTitles || 'Décryptages Tech, IA & Société'}.
 Précision utilisateur éventuelle : ${body.focus || 'Même style percutant, visuel papier éditorial, clair et sourcé.'}
@@ -712,19 +717,40 @@ Propose un branding unifié cohérent en français en JSON strict avec exactemen
 - instagramBio (3 lignes courtes avec 1 emoji discret max, STRICTEMENT <= 145 caractères)
 - tiktokBio (1 phrase percutante, STRICTEMENT <= 78 caractères)`;
 
-      const response = await ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
-        contents: prompt,
-        config: { responseMimeType: 'application/json' },
-      });
-      const parsed = JSON.parse(response.text || '{}') as Partial<{
-        brandName: string;
-        handle: string;
-        tagline: string;
-        youtubeDescription: string;
-        instagramBio: string;
-        tiktokBio: string;
-      }>;
+      const response = await generateContentWithRetry(
+        ai,
+        {
+          model: DEFAULT_GEMINI_MODEL,
+          contents: prompt,
+          config: {
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            responseMimeType: 'application/json',
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                brandName: { type: Type.STRING },
+                handle: { type: Type.STRING },
+                tagline: { type: Type.STRING },
+                youtubeDescription: { type: Type.STRING },
+                instagramBio: { type: Type.STRING },
+                tiktokBio: { type: Type.STRING },
+              },
+              required: ['brandName', 'handle', 'tagline', 'youtubeDescription', 'instagramBio', 'tiktokBio'],
+            },
+          },
+        },
+        { timeoutMs: 25_000, maxPrimaryAttempts: 2, maxFallbackAttempts: 1, retryDelaysMs: [1000] }
+      );
+      const parsed = extractJsonFromModelText<
+        Partial<{
+          brandName: string;
+          handle: string;
+          tagline: string;
+          youtubeDescription: string;
+          instagramBio: string;
+          tiktokBio: string;
+        }>
+      >(response.text, {});
       const saved = saveChannelBrandingKit(parsed);
       res.json({ kit: saved, generatedBy: 'gemini' });
     } catch {

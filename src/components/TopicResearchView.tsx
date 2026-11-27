@@ -601,7 +601,7 @@ export const TopicResearchView: React.FC<TopicResearchViewProps> = ({
             </div>
           </button>
 
-          <form onSubmit={handleScanOutliers} className="flex items-center gap-2 shrink-0">
+          <form onSubmit={handleScanOutliers} className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
             <label htmlFor="outlier-handle-input" className="sr-only">
               Compte créateur optionnel (@handle)
             </label>
@@ -610,8 +610,8 @@ export const TopicResearchView: React.FC<TopicResearchViewProps> = ({
               type="text"
               value={outlierHandleInput}
               onChange={(e) => setOutlierHandleInput(e.target.value)}
-              placeholder="@handle optionnel (ou toute la watchlist)"
-              className="h-9 px-3 rounded-lg border border-[#E3DED3] bg-white text-xs text-[#14161B] w-52 focus:outline-2 focus:outline-[#258EFF]"
+              placeholder="@handle ou toute la watchlist"
+              className="h-9 px-3 rounded-lg border border-[#E3DED3] bg-white text-xs text-[#14161B] w-full sm:w-60 focus:outline-2 focus:outline-[#258EFF]"
             />
             <button
               type="submit"

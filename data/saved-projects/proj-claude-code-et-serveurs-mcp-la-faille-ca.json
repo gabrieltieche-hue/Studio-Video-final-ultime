@@ -1,0 +1,1312 @@
+{
+  "id": "proj-claude-code-et-serveurs-mcp-la-faille-ca",
+  "slug": "claude-code-et-serveurs-mcp-la-faille-ca",
+  "title": "Claude Code et serveurs MCP : la faille cachée qui vole tes clés API",
+  "topicId": "SH-007",
+  "topicCategory": "IA",
+  "hookText": "Tout le monde connecte des serveurs MCP. Une seule faille suffit à siphonner tes clés.",
+  "mode": "faceless_explainer",
+  "platform": "youtube_shorts",
+  "status": "ready",
+  "duration": 31.24,
+  "fps": 25,
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "audioTrackUrl": "/storage/projects/proj-claude-code-et-serveurs-mcp-la-faille-ca/voice_v1.mp3",
+  "voiceProvider": "edge_neural",
+  "currentVersion": "v1",
+  "versions": [
+    {
+      "version": "v1",
+      "createdAt": "2026-11-27T16:22:47.397Z",
+      "status": "done",
+      "duration": 31.24,
+      "fps": 25,
+      "notes": "Melvynx Universel IA · Look Papier signature",
+      "audioTrackUrl": "/storage/projects/proj-claude-code-et-serveurs-mcp-la-faille-ca/voice_v1.mp3",
+      "outputMp4": "/renders/claude-code-et-serveurs-mcp-la-faille-ca_v1.mp4",
+      "contactSheetUrl": "/renders/claude-code-et-serveurs-mcp-la-faille-ca_v1_contact.jpg",
+      "hasMp4": true
+    }
+  ],
+  "transcript": [
+    {
+      "id": "b1-1",
+      "word": "Tout",
+      "start": 0.042,
+      "end": 0.191,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-2",
+      "word": "le",
+      "start": 0.191,
+      "end": 0.275,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-3",
+      "word": "monde",
+      "start": 0.275,
+      "end": 0.486,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-4",
+      "word": "connecte",
+      "start": 0.486,
+      "end": 0.983,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-5",
+      "word": "des",
+      "start": 0.983,
+      "end": 1.354,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-6",
+      "word": "serveurs",
+      "start": 1.437,
+      "end": 1.765,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-7",
+      "word": "MCP.",
+      "start": 1.765,
+      "end": 1.913,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-8",
+      "word": "Une",
+      "start": 1.913,
+      "end": 2.019,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-9",
+      "word": "seule",
+      "start": 2.019,
+      "end": 2.199,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-10",
+      "word": "faille",
+      "start": 2.199,
+      "end": 2.495,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-11",
+      "word": "suffit",
+      "start": 2.495,
+      "end": 2.832,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-12",
+      "word": "à",
+      "start": 2.832,
+      "end": 2.888,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-13",
+      "word": "siphonner",
+      "start": 2.888,
+      "end": 3.308,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-14",
+      "word": "tes",
+      "start": 3.308,
+      "end": 3.646,
+      "confidence": 0.99
+    },
+    {
+      "id": "b1-15",
+      "word": "clés.",
+      "start": 3.646,
+      "end": 3.686,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-1",
+      "word": "Simon",
+      "start": 3.845,
+      "end": 4.138,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-2",
+      "word": "Willison",
+      "start": 4.138,
+      "end": 4.502,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-3",
+      "word": "l'appelle",
+      "start": 4.502,
+      "end": 4.806,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-4",
+      "word": "le",
+      "start": 4.806,
+      "end": 5.079,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-5",
+      "word": "trilemme",
+      "start": 5.079,
+      "end": 5.501,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-6",
+      "word": "létal:",
+      "start": 5.756,
+      "end": 5.932,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-7",
+      "word": "données",
+      "start": 5.932,
+      "end": 6.325,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-8",
+      "word": "privées,",
+      "start": 6.551,
+      "end": 6.824,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-9",
+      "word": "contenu",
+      "start": 6.824,
+      "end": 7.226,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-10",
+      "word": "externe",
+      "start": 7.226,
+      "end": 7.279,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-11",
+      "word": "et",
+      "start": 7.279,
+      "end": 7.854,
+      "confidence": 0.99
+    },
+    {
+      "id": "b2-12",
+      "word": "exécution.",
+      "start": 7.854,
+      "end": 7.894,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-1",
+      "word": "Un",
+      "start": 8.06,
+      "end": 8.157,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-2",
+      "word": "prompt",
+      "start": 8.157,
+      "end": 8.622,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-3",
+      "word": "caché",
+      "start": 8.622,
+      "end": 8.708,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-4",
+      "word": "dans",
+      "start": 8.708,
+      "end": 8.838,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-5",
+      "word": "un",
+      "start": 8.838,
+      "end": 9.077,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-6",
+      "word": "dépôt",
+      "start": 9.077,
+      "end": 9.508,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-7",
+      "word": "GitHub",
+      "start": 9.584,
+      "end": 9.833,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-8",
+      "word": "force",
+      "start": 9.833,
+      "end": 10.157,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-9",
+      "word": "l'agent",
+      "start": 10.157,
+      "end": 10.222,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-10",
+      "word": "à",
+      "start": 10.222,
+      "end": 10.405,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-11",
+      "word": "lire",
+      "start": 10.405,
+      "end": 10.514,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-12",
+      "word": "ton",
+      "start": 10.514,
+      "end": 10.796,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-13",
+      "word": "fichier",
+      "start": 10.796,
+      "end": 11.119,
+      "confidence": 0.99
+    },
+    {
+      "id": "b3-14",
+      "word": "claude.json.",
+      "start": 11.119,
+      "end": 12.038,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-1",
+      "word": "L'injection",
+      "start": 12.248,
+      "end": 12.838,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-2",
+      "word": "lit",
+      "start": 12.838,
+      "end": 12.928,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-3",
+      "word": "tes",
+      "start": 12.928,
+      "end": 13.357,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-4",
+      "word": "secrets,",
+      "start": 13.608,
+      "end": 13.908,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-5",
+      "word": "contourne",
+      "start": 13.908,
+      "end": 13.978,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-6",
+      "word": "le",
+      "start": 13.978,
+      "end": 14.428,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-7",
+      "word": "sandbox",
+      "start": 14.428,
+      "end": 14.568,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-8",
+      "word": "puis",
+      "start": 14.568,
+      "end": 14.728,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-9",
+      "word": "envoie",
+      "start": 14.728,
+      "end": 14.859,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-10",
+      "word": "tout",
+      "start": 14.859,
+      "end": 14.998,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-11",
+      "word": "vers",
+      "start": 14.998,
+      "end": 15.058,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-12",
+      "word": "un",
+      "start": 15.058,
+      "end": 15.319,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-13",
+      "word": "serveur",
+      "start": 15.319,
+      "end": 15.718,
+      "confidence": 0.99
+    },
+    {
+      "id": "b4-14",
+      "word": "distant.",
+      "start": 15.718,
+      "end": 15.758,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-1",
+      "word": "Sans",
+      "start": 15.917,
+      "end": 16.095,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-2",
+      "word": "plafond",
+      "start": 16.095,
+      "end": 16.677,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-3",
+      "word": "dur,",
+      "start": 17.002,
+      "end": 17.1,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-4",
+      "word": "une",
+      "start": 17.1,
+      "end": 17.317,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-5",
+      "word": "boucle",
+      "start": 17.317,
+      "end": 17.592,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-6",
+      "word": "d'agent",
+      "start": 17.592,
+      "end": 17.78,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-7",
+      "word": "passe",
+      "start": 17.78,
+      "end": 17.869,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-8",
+      "word": "de",
+      "start": 17.869,
+      "end": 18.056,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-9",
+      "word": "treize",
+      "start": 18.056,
+      "end": 18.282,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-10",
+      "word": "dollars",
+      "start": 18.282,
+      "end": 18.43,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-11",
+      "word": "par",
+      "start": 18.43,
+      "end": 18.628,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-12",
+      "word": "jour",
+      "start": 18.628,
+      "end": 18.68,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-13",
+      "word": "à",
+      "start": 18.68,
+      "end": 18.755,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-14",
+      "word": "deux",
+      "start": 18.755,
+      "end": 19.11,
+      "confidence": 0.99
+    },
+    {
+      "id": "b5-15",
+      "word": "mille.",
+      "start": 19.11,
+      "end": 19.15,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-1",
+      "word": "Les",
+      "start": 19.327,
+      "end": 19.469,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-2",
+      "word": "audits",
+      "start": 19.469,
+      "end": 19.805,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-3",
+      "word": "MCP",
+      "start": 19.892,
+      "end": 20.034,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-4",
+      "word": "montrent",
+      "start": 20.034,
+      "end": 20.49,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-5",
+      "word": "que",
+      "start": 20.598,
+      "end": 20.903,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-6",
+      "word": "la",
+      "start": 20.903,
+      "end": 21,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-7",
+      "word": "majorité",
+      "start": 21,
+      "end": 21.076,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-8",
+      "word": "des",
+      "start": 21.076,
+      "end": 21.511,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-9",
+      "word": "configurations",
+      "start": 21.511,
+      "end": 22.37,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-10",
+      "word": "laissent",
+      "start": 22.445,
+      "end": 22.674,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-11",
+      "word": "les",
+      "start": 22.674,
+      "end": 22.771,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-12",
+      "word": "tokens",
+      "start": 22.771,
+      "end": 23.055,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-13",
+      "word": "sans",
+      "start": 23.055,
+      "end": 23.174,
+      "confidence": 0.99
+    },
+    {
+      "id": "b6-14",
+      "word": "plafond.",
+      "start": 23.174,
+      "end": 23.63,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-1",
+      "word": "Pour",
+      "start": 23.825,
+      "end": 23.946,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-2",
+      "word": "bloquer",
+      "start": 23.946,
+      "end": 24.141,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-3",
+      "word": "la",
+      "start": 24.141,
+      "end": 24.225,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-4",
+      "word": "fuite,",
+      "start": 24.225,
+      "end": 24.559,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-5",
+      "word": "isole",
+      "start": 24.858,
+      "end": 25.063,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-6",
+      "word": "tes",
+      "start": 25.063,
+      "end": 25.146,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-7",
+      "word": "serveurs",
+      "start": 25.146,
+      "end": 25.453,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-8",
+      "word": "en",
+      "start": 25.453,
+      "end": 25.503,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-9",
+      "word": "conteneur",
+      "start": 25.503,
+      "end": 26.132,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-10",
+      "word": "et",
+      "start": 26.132,
+      "end": 26.355,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-11",
+      "word": "fixe",
+      "start": 26.355,
+      "end": 26.405,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-12",
+      "word": "un",
+      "start": 26.405,
+      "end": 26.635,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-13",
+      "word": "plafond",
+      "start": 26.635,
+      "end": 27.118,
+      "confidence": 0.99
+    },
+    {
+      "id": "b7-14",
+      "word": "strict.",
+      "start": 27.118,
+      "end": 27.158,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-1",
+      "word": "Abonne-toi",
+      "start": 27.321,
+      "end": 27.789,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-2",
+      "word": "à",
+      "start": 27.789,
+      "end": 28.251,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-3",
+      "word": "decryptage.fr",
+      "start": 28.251,
+      "end": 28.995,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-4",
+      "word": "pour",
+      "start": 28.995,
+      "end": 29.049,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-5",
+      "word": "un",
+      "start": 29.049,
+      "end": 29.47,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-6",
+      "word": "décryptage",
+      "start": 29.47,
+      "end": 29.897,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-7",
+      "word": "tech",
+      "start": 29.904,
+      "end": 29.993,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-8",
+      "word": "et",
+      "start": 29.993,
+      "end": 30.081,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-9",
+      "word": "IA",
+      "start": 30.081,
+      "end": 30.309,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-10",
+      "word": "clair",
+      "start": 30.309,
+      "end": 30.453,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-11",
+      "word": "chaque",
+      "start": 30.453,
+      "end": 30.846,
+      "confidence": 0.99
+    },
+    {
+      "id": "b8-12",
+      "word": "jour.",
+      "start": 30.846,
+      "end": 30.886,
+      "confidence": 0.99
+    }
+  ],
+  "motionTrack": [
+    {
+      "id": "mot-beat-1",
+      "componentId": "comp-beat-1",
+      "name": "Une faille siphonne tout",
+      "start": 0,
+      "end": 3.78,
+      "type": "counter",
+      "color": "#007AFF"
+    },
+    {
+      "id": "mot-beat-2",
+      "componentId": "comp-beat-2",
+      "name": "Le trilemme de Willison",
+      "start": 3.78,
+      "end": 7.98,
+      "type": "card",
+      "color": "#14161B"
+    },
+    {
+      "id": "mot-beat-3",
+      "componentId": "comp-beat-3",
+      "name": "Le fichier ~/.claude.json",
+      "start": 7.98,
+      "end": 12.17,
+      "type": "card",
+      "color": "#14161B"
+    },
+    {
+      "id": "mot-beat-4",
+      "componentId": "comp-beat-4",
+      "name": "Exfiltration en trois étapes",
+      "start": 12.17,
+      "end": 15.85,
+      "type": "card",
+      "color": "#14161B"
+    },
+    {
+      "id": "mot-beat-5",
+      "componentId": "comp-beat-5",
+      "name": "De 13 $ à 2 000",
+      "start": 15.85,
+      "end": 19.24,
+      "type": "chart",
+      "color": "#14161B"
+    },
+    {
+      "id": "mot-beat-6",
+      "componentId": "comp-beat-6",
+      "name": "Aucune limite par défaut",
+      "start": 19.24,
+      "end": 23.76,
+      "type": "typography",
+      "color": "#14161B"
+    },
+    {
+      "id": "mot-beat-7",
+      "componentId": "comp-beat-7",
+      "name": "Isoler chaque serveur MCP",
+      "start": 23.76,
+      "end": 27.25,
+      "type": "card",
+      "color": "#14161B"
+    },
+    {
+      "id": "mot-beat-8",
+      "componentId": "comp-beat-8",
+      "name": "Abonne-toi pour plus",
+      "start": 27.25,
+      "end": 31.24,
+      "type": "rocket",
+      "color": "#059669"
+    }
+  ],
+  "layoutTrack": [
+    {
+      "id": "layout-beat-1",
+      "layout": "split",
+      "start": 0,
+      "end": 3.78
+    },
+    {
+      "id": "layout-beat-2",
+      "layout": "fullscreen",
+      "start": 3.78,
+      "end": 7.98
+    },
+    {
+      "id": "layout-beat-3",
+      "layout": "split",
+      "start": 7.98,
+      "end": 12.17
+    },
+    {
+      "id": "layout-beat-4",
+      "layout": "split",
+      "start": 12.17,
+      "end": 15.85
+    },
+    {
+      "id": "layout-beat-5",
+      "layout": "fullscreen",
+      "start": 15.85,
+      "end": 19.24
+    },
+    {
+      "id": "layout-beat-6",
+      "layout": "split",
+      "start": 19.24,
+      "end": 23.76
+    },
+    {
+      "id": "layout-beat-7",
+      "layout": "fullscreen",
+      "start": 23.76,
+      "end": 27.25
+    },
+    {
+      "id": "layout-beat-8",
+      "layout": "split",
+      "start": 27.25,
+      "end": 31.24
+    }
+  ],
+  "sfxTrack": [
+    {
+      "id": "sfx-hook-shatter",
+      "sound": "glass-shatter",
+      "start": 1.66,
+      "volume": 0.46
+    },
+    {
+      "id": "sfx-1-2-hook-resonance",
+      "sound": "thud",
+      "start": 1.96,
+      "volume": 0.3
+    },
+    {
+      "id": "sfx-1-3-hook-act1-entry",
+      "sound": "pop",
+      "start": 0.08,
+      "volume": 0.34
+    },
+    {
+      "id": "sfx-2-1-layout-transition",
+      "sound": "zhhh",
+      "start": 3.82,
+      "volume": 0.35
+    },
+    {
+      "id": "sfx-2-2-ui-step-1",
+      "sound": "tap",
+      "start": 4.64,
+      "volume": 0.32
+    },
+    {
+      "id": "sfx-2-3-ui-step-2",
+      "sound": "pop",
+      "start": 5.26,
+      "volume": 0.32
+    },
+    {
+      "id": "sfx-3-1-layout-transition",
+      "sound": "zhhh",
+      "start": 8.02,
+      "volume": 0.35
+    },
+    {
+      "id": "sfx-3-2-fracture-caché",
+      "sound": "thud",
+      "start": 8.62,
+      "volume": 0.38
+    },
+    {
+      "id": "sfx-4-1-ui-step-0",
+      "sound": "tap",
+      "start": 12.41,
+      "volume": 0.32
+    },
+    {
+      "id": "sfx-4-2-ui-step-1",
+      "sound": "tap",
+      "start": 13.03,
+      "volume": 0.32
+    },
+    {
+      "id": "sfx-4-3-ui-step-2",
+      "sound": "pop",
+      "start": 13.65,
+      "volume": 0.32
+    },
+    {
+      "id": "sfx-5-1-layout-transition",
+      "sound": "zhhh",
+      "start": 15.89,
+      "volume": 0.35
+    },
+    {
+      "id": "sfx-6-1-layout-transition",
+      "sound": "zhhh",
+      "start": 19.28,
+      "volume": 0.35
+    },
+    {
+      "id": "sfx-6-2-scan-payoff",
+      "sound": "thud",
+      "start": 21.59,
+      "volume": 0.38
+    },
+    {
+      "id": "sfx-7-1-layout-transition",
+      "sound": "zhhh",
+      "start": 23.8,
+      "volume": 0.35
+    },
+    {
+      "id": "sfx-7-2-scan-payoff",
+      "sound": "pop",
+      "start": 25.57,
+      "volume": 0.38
+    },
+    {
+      "id": "sfx-8-1-cta-subscribe",
+      "sound": "pop-back",
+      "start": 27.32,
+      "volume": 0.42
+    },
+    {
+      "id": "sfx-8-2-cta-bell",
+      "sound": "bell",
+      "start": 27.77,
+      "volume": 0.38
+    }
+  ],
+  "musicTrack": {
+    "trackName": "chill",
+    "volume": 0.24,
+    "ducking": true
+  },
+  "feedbacks": [],
+  "motionComponents": {},
+  "contactSheet": [],
+  "editSpec": {
+    "lookId": "papier",
+    "speed": 1.1,
+    "hookText": "Tout le monde connecte des serveurs MCP. Une seule faille suffit à siphonner tes clés.",
+    "sources": "Simon Willison · Audits MCP 2026 · Télémétrie Claude Code",
+    "youtubeTitle": "Claude Code & MCP : la faille qui vole tes clés API",
+    "caption": "Connecter un serveur MCP à Claude Code semble anodin. Pourtant, sans isolation stricte, un prompt malveillant peut lire ~/.claude.json et faire exploser ta facture API. Décryptage complet.",
+    "hashtags": [
+      "#ClaudeCode",
+      "#Cybersecurite",
+      "#IA",
+      "#Dev"
+    ],
+    "beats": [
+      {
+        "id": "beat-1",
+        "title": "Une faille siphonne tout",
+        "highlightWord": "Siphonne",
+        "shortLabel": "ALERTE",
+        "screenLabel": "",
+        "spokenLine": "Tout le monde connecte des serveurs MCP. Une seule faille suffit à siphonner tes clés.",
+        "visualType": "metric_shock_hook",
+        "layoutHint": "split",
+        "visualQuery": "Developpeur terminal code securite",
+        "brollKey": "tech_code",
+        "iconKind": "ai",
+        "stampWord": "CRITIQUE",
+        "statValue": "1 faille",
+        "statLabel": "Suffit à compromettre ton environnement local",
+        "sfxKind": "impact-boom",
+        "subBrollKeys": [
+          "tech_code",
+          "immo_house_keys"
+        ],
+        "brollCaption": "Systèmes · Architecture & code",
+        "from": 0,
+        "to": 3.78,
+        "layout": "split"
+      },
+      {
+        "id": "beat-2",
+        "title": "Le trilemme de Willison",
+        "highlightWord": "Trilemme",
+        "shortLabel": "MODÈLE",
+        "screenLabel": "",
+        "spokenLine": "Simon Willison l'appelle le trilemme létal : données privées, contenu externe et exécution.",
+        "visualType": "radial_mindmap_hub",
+        "layoutHint": "fullscreen",
+        "visualQuery": "Reseau cybersecurite schema",
+        "brollKey": "data_dual_monitors",
+        "iconKind": "ai",
+        "mindmapCenter": "Trilemme Létal",
+        "mindmapNodes": [
+          {
+            "label": "Données privées",
+            "detail": "Clés API et fichiers locaux"
+          },
+          {
+            "label": "Contenu externe",
+            "detail": "Emails, issues ou pages web"
+          },
+          {
+            "label": "Exécution réseau",
+            "detail": "Requêtes sortantes non filtrées"
+          }
+        ],
+        "sfxKind": "pop",
+        "subBrollKeys": [
+          "data_dual_monitors",
+          "ai_fiber_optics"
+        ],
+        "brollCaption": "Métriques · Tableau de bord",
+        "from": 3.78,
+        "to": 7.98,
+        "layout": "fullscreen"
+      },
+      {
+        "id": "beat-3",
+        "title": "Le fichier ~/.claude.json",
+        "highlightWord": "~/.claude.json",
+        "shortLabel": "CIBLE",
+        "screenLabel": "",
+        "spokenLine": "Un prompt caché dans un dépôt GitHub force l'agent à lire ton fichier claude.json.",
+        "visualType": "terminal_chat_window",
+        "layoutHint": "split",
+        "visualQuery": "Ecran code linux terminal",
+        "brollKey": "ai_lab",
+        "iconKind": "ai",
+        "terminalCmd": "Cat ~/.claude.json | grep api_key",
+        "terminalOut": [
+          "\"anthropicApiKey\": \"sk-ant-api03-***\"",
+          "\"mcpServers\": { \"github\": { \"env\": {... } } }"
+        ],
+        "sfxKind": "pop",
+        "subBrollKeys": [
+          "ai_lab",
+          "ai_engineer_robot"
+        ],
+        "brollCaption": "IA · Automatisation avancée",
+        "from": 7.98,
+        "to": 12.17,
+        "layout": "split"
+      },
+      {
+        "id": "beat-4",
+        "title": "Exfiltration en trois étapes",
+        "highlightWord": "Exfiltration",
+        "shortLabel": "MÉCANISME",
+        "screenLabel": "",
+        "spokenLine": "L'injection lit tes secrets, contourne le sandbox puis envoie tout vers un serveur distant.",
+        "visualType": "process_pipeline",
+        "layoutHint": "split",
+        "visualQuery": "Piratage informatique flux donnees",
+        "brollKey": "law_privacy_folder",
+        "iconKind": "ai",
+        "steps": [
+          "1. Prompt malveillant lu par MCP",
+          "2. Lecture directe de ~/.claude.json",
+          "3. Envoi HTTP vers serveur attaquant"
+        ],
+        "sfxKind": "tap",
+        "subBrollKeys": [
+          "law_privacy_folder",
+          "dev_server_rack"
+        ],
+        "brollCaption": "Conformité · Données protégées",
+        "from": 12.17,
+        "to": 15.85,
+        "layout": "split"
+      },
+      {
+        "id": "beat-5",
+        "title": "De 13 $ à 2 000",
+        "highlightWord": "2 000 $",
+        "shortLabel": "DÉRIVE",
+        "screenLabel": "",
+        "spokenLine": "Sans plafond dur, une boucle d'agent passe de treize dollars par jour à deux mille.",
+        "visualType": "animated_data_chart",
+        "layoutHint": "fullscreen",
+        "visualQuery": "Graphique finance cout serveur",
+        "brollKey": "resto_waiter_service",
+        "iconKind": "ai",
+        "chartUnit": "$ / mois",
+        "chartPoints": [
+          {
+            "label": "Jour 1",
+            "value": 13,
+            "highlight": false
+          },
+          {
+            "label": "Jour 7",
+            "value": 140,
+            "highlight": false
+          },
+          {
+            "label": "Jour 15",
+            "value": 680,
+            "highlight": false
+          },
+          {
+            "label": "Jour 30",
+            "value": 2000,
+            "highlight": true
+          }
+        ],
+        "sfxKind": "zhhh",
+        "subBrollKeys": [
+          "resto_waiter_service",
+          "ai_data_center"
+        ],
+        "brollCaption": "Salle · Service à table",
+        "from": 15.85,
+        "to": 19.24,
+        "layout": "fullscreen"
+      },
+      {
+        "id": "beat-6",
+        "title": "Aucune limite par défaut",
+        "highlightWord": "Limite",
+        "shortLabel": "PIÈGE",
+        "screenLabel": "",
+        "spokenLine": "Les audits MCP montrent que la majorité des configurations laissent les tokens sans plafond.",
+        "visualType": "trap_barrier_alert",
+        "layoutHint": "split",
+        "visualQuery": "Cadenas securite alerte rouge",
+        "brollKey": "dev_security_lock",
+        "iconKind": "ai",
+        "bullets": [
+          "Aucun plafond dur configuré",
+          "Permissions MCP trop larges",
+          "Variables d'environnement exposées"
+        ],
+        "barrierBadge": "SANS PLAFOND",
+        "barrierRuleText": "Clés API stockées en clair sans quota mensuel",
+        "sfxKind": "impact-boom",
+        "subBrollKeys": [
+          "dev_security_lock",
+          "dev_cloud_aisle"
+        ],
+        "brollCaption": "Sécurité · Faille & permissions",
+        "from": 19.24,
+        "to": 23.76,
+        "layout": "split"
+      },
+      {
+        "id": "beat-7",
+        "title": "Isoler chaque serveur MCP",
+        "highlightWord": "Isoler",
+        "shortLabel": "PARADE",
+        "screenLabel": "",
+        "spokenLine": "Pour bloquer la fuite, isole tes serveurs en conteneur et fixe un plafond strict.",
+        "visualType": "before_after_morph",
+        "layoutHint": "fullscreen",
+        "visualQuery": "Developpeur securite cloud",
+        "brollKey": "dev_architecture_board",
+        "iconKind": "ai",
+        "beforeBadText": "MCP en local + ~/.claude.json en clair + 0 limite",
+        "afterGoodText": "Conteneur isolé + clés dédiées + plafond mensuel dur",
+        "sfxKind": "bell",
+        "subBrollKeys": [
+          "dev_architecture_board",
+          "dev_dual_screen"
+        ],
+        "brollCaption": "Schéma · Flux API & MCP",
+        "from": 23.76,
+        "to": 27.25,
+        "layout": "fullscreen"
+      },
+      {
+        "id": "beat-8",
+        "title": "Abonne-toi pour plus",
+        "highlightWord": "Abonne-toi",
+        "shortLabel": "CHAÎNE",
+        "screenLabel": "",
+        "spokenLine": "Abonne-toi à decryptage.fr pour un décryptage tech et IA clair chaque jour.",
+        "visualType": "channel_end_cta",
+        "layoutHint": "split",
+        "visualQuery": "Studio minimaliste tech",
+        "brollKey": "crt_creator_desk",
+        "iconKind": "ai",
+        "statValue": "@decryptage.fr",
+        "statLabel": "Analyses & Décryptages · 1 Short clair par jour",
+        "sfxKind": "tap",
+        "subBrollKeys": [
+          "crt_creator_desk"
+        ],
+        "brollCaption": "Studio · Chaîne d’analyse",
+        "from": 27.25,
+        "to": 31.24,
+        "layout": "split"
+      }
+    ]
+  },
+  "styleProfile": {
+    "name": "Papier signature",
+    "fontFamily": "Bricolage Grotesque",
+    "accentColor": "#258EFF",
+    "textColor": "#14161B",
+    "cardBg": "#FCFBF8",
+    "captionsPosition": "bottom",
+    "visualBeatsTarget": 8
+  },
+  "hasMp4": true,
+  "hasVoice": true
+}

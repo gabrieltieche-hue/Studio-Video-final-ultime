@@ -2,7 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { GoogleGenAI, Type } from '@google/genai';
+import { ThinkingLevel, Type } from '@google/genai';
+import {
+  DEFAULT_GEMINI_MODEL,
+  createGeminiClient,
+  extractJsonFromModelText,
+  generateContentWithRetry,
+  isGeminiConfigured,
+} from './geminiClient';
 import {
   RENDERS_DIR,
   ROOT_DIR,
@@ -360,20 +367,12 @@ export async function generateAiSocialCopy(
   project: ShortProject
 ): Promise<SocialCopyPack> {
   const fallback = buildTemplateSocialCopy(project);
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
+  if (!isGeminiConfigured()) {
     return fallback;
   }
 
   try {
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
+    const ai = createGeminiClient();
     const spoken = (project.transcript || [])
       .filter((w) => !w.isCut)
       .map((w) => w.word)
@@ -398,33 +397,38 @@ export async function generateAiSocialCopy(
       .filter(Boolean)
       .join('\n');
 
-    const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
-      contents: prompt,
-      config: {
-        responseMimeType: 'application/json',
-        responseSchema: {
-          type: Type.OBJECT,
-          properties: {
-            youtubeTitle: { type: Type.STRING },
-            youtubeDescription: { type: Type.STRING },
-            caption: { type: Type.STRING },
-            tiktokCaption: { type: Type.STRING },
-            hashtags: { type: Type.ARRAY, items: { type: Type.STRING } },
-            coverTimestampSec: { type: Type.NUMBER },
+    const response = await generateContentWithRetry(
+      ai,
+      {
+        model: DEFAULT_GEMINI_MODEL,
+        contents: prompt,
+        config: {
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              youtubeTitle: { type: Type.STRING },
+              youtubeDescription: { type: Type.STRING },
+              caption: { type: Type.STRING },
+              tiktokCaption: { type: Type.STRING },
+              hashtags: { type: Type.ARRAY, items: { type: Type.STRING } },
+              coverTimestampSec: { type: Type.NUMBER },
+            },
+            required: [
+              'youtubeTitle',
+              'youtubeDescription',
+              'caption',
+              'tiktokCaption',
+              'hashtags',
+            ],
           },
-          required: [
-            'youtubeTitle',
-            'youtubeDescription',
-            'caption',
-            'tiktokCaption',
-            'hashtags',
-          ],
         },
       },
-    });
+      { timeoutMs: 25_000, maxPrimaryAttempts: 2, maxFallbackAttempts: 1, retryDelaysMs: [1000] }
+    );
 
-    const parsed = JSON.parse(response.text || '{}') as Partial<SocialCopyPack>;
+    const parsed = extractJsonFromModelText<Partial<SocialCopyPack>>(response.text, {});
     const hashtags = sanitizeHashtags(
       Array.isArray(parsed.hashtags) ? parsed.hashtags : fallback.hashtags,
       project.topicCategory

@@ -27,6 +27,7 @@ import { createBatchRouter } from './src/server/batchRouter';
 import { createSyncRouter } from './src/server/syncRouter';
 import { startSocialScheduler } from './src/server/socialPublisher';
 import { readTregSession, syncTregConnections } from './src/server/tregClient';
+import { isGeminiConfigured } from './src/server/geminiClient';
 
 dotenv.config();
 
@@ -97,6 +98,7 @@ async function startServer() {
       version: 'studio-sync-v3',
       uptimeSec: Math.round(process.uptime()),
       storageDir: STORAGE_DIR,
+      geminiConfigured: isGeminiConfigured(),
       elevenLabsConfigured: Boolean(process.env.ELEVENLABS_API_KEY?.trim()),
       timestamp: new Date().toISOString(),
     });

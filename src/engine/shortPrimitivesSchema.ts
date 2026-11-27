@@ -241,7 +241,7 @@ export function normalizeToUniversalPrimitive(vt: DynamicVisualType | string): U
 }
 
 const BANNED_LEAK_RE =
-  /offres juniors depuis 2023|profils seniors 32%|ancien formulaire brut|interface apple grade|gratuit\s*\/\s*rapide\s*\/\s*local|décroche ton poste 2026|junior_hiring_freeze|stanford_study|open_source_boom|mcp_connector|truth_filter|@alex\.decode|banque de francehec/i;
+  /offres juniors depuis 2023|profils seniors 32%|ancien formulaire brut|interface apple grade|gratuit\s*\/\s*rapide\s*\/\s*local|décroche ton poste 2026|junior_hiring_freeze|stanford_study|open_source_boom|mcp_connector_demo|truth_filter|@alex\.decode|banque de francehec/i;
 
 const BANNED_CLICHE_RE =
   /\u2014|\bdans cette vidéo\b|\bbonjour à tous\b|\bsalut à tous\b|\brévolutionnaire\b|\bincontournable\b|\bplongeons dans\b|\bau cœur de\b/i;

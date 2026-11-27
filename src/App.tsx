@@ -7,26 +7,32 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarClock,
   Check,
-  Cloud,
   Download,
   Film,
-  Layers,
   Loader2,
   Mic,
   Music,
   Pause,
   Play,
-  RefreshCw,
   RotateCcw,
-  Settings2,
   SlidersHorizontal,
-  Sparkles,
-  Video,
   Volume2,
   VolumeX,
-  X,
   Zap,
 } from 'lucide-react';
+import { AppHeader, type StudioViewMode } from './components/layout/AppHeader';
+import { SavedVideosShelf } from './components/player/SavedVideosShelf';
+import {
+  SyncPanel,
+  type RailwayProbeState,
+  type SyncStatusState,
+} from './components/player/SyncPanel';
+import {
+  VoiceEngineModal,
+  type EdgeVoiceOption,
+  type VoiceConfigState,
+  type VoiceProbeState,
+} from './components/modals/VoiceEngineModal';
 import { ShortStage } from './components/short/ShortStage';
 import { DynamicShortStage } from './components/short/DynamicShortStage';
 import { BatchCreateView } from './components/BatchCreateView';
@@ -70,9 +76,7 @@ export default function App() {
 
   const [t, setT] = useState(0);
   const [renderProject, setRenderProject] = useState<ShortProject | null>(null);
-  const [viewMode, setViewMode] = useState<
-    'player' | 'studio' | 'recorder' | 'research' | 'batch' | 'publish'
-  >(() => {
+  const [viewMode, setViewMode] = useState<StudioViewMode>(() => {
     if (typeof window === 'undefined') return 'player';
     const params = new URLSearchParams(window.location.search);
     if (params.get('tab') === 'studio') return 'studio';
@@ -103,26 +107,10 @@ export default function App() {
   const [downloadDone, setDownloadDone] = useState(false);
   const [renderingProjectId, setRenderingProjectId] = useState<string | null>(null);
 
-  const [syncStatus, setSyncStatus] = useState<{
-    githubRepo: string;
-    githubConnected: boolean;
-    githubTokenMasked: string | null;
-    railwayUrl: string;
-    railwayConnected: boolean;
-    autoSync: boolean;
-    lastSyncAt?: string;
-    lastSyncSummary?: string;
-  } | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatusState | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [testingRailway, setTestingRailway] = useState(false);
-  const [railwayProbe, setRailwayProbe] = useState<{
-    railwayUrl: string;
-    reachable: boolean;
-    syncReady: boolean;
-    remoteVersion?: string;
-    error?: string;
-    hint?: string;
-  } | null>(null);
+  const [railwayProbe, setRailwayProbe] = useState<RailwayProbeState | null>(null);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [syncErr, setSyncErr] = useState<string | null>(null);
   const [showSyncSettings, setShowSyncSettings] = useState(false);
@@ -142,15 +130,7 @@ export default function App() {
   const [voiceSaving, setVoiceSaving] = useState(false);
   const [voicePreviewing, setVoicePreviewing] = useState(false);
   const [synthesizingProjectId, setSynthesizingProjectId] = useState<string | null>(null);
-  const [voiceConfig, setVoiceConfig] = useState<{
-    engine: 'auto' | 'voicestudio' | 'edge_neural' | 'elevenlabs';
-    voicestudioUrl: string;
-    voicestudioModel: string;
-    voicestudioVoice: string;
-    voicestudioLanguage: string;
-    voicestudioInstruct: string;
-    edgeVoice: string;
-  }>({
+  const [voiceConfig, setVoiceConfig] = useState<VoiceConfigState>({
     engine: 'auto',
     voicestudioUrl: 'http://127.0.0.1:8787',
     voicestudioModel: 'omnivoice',
@@ -159,17 +139,8 @@ export default function App() {
     voicestudioInstruct: 'Ton direct, clair, posé et rythmé en français',
     edgeVoice: 'fr-FR-RemyMultilingualNeural',
   });
-  const [voiceProbe, setVoiceProbe] = useState<{
-    reachable: boolean;
-    url: string;
-    models: string[];
-    voices: Array<{ id: string; name: string }>;
-    profiles: Array<{ id: string; name: string }>;
-    error?: string;
-  } | null>(null);
-  const [edgeVoices, setEdgeVoices] = useState<
-    Array<{ id: string; label: string; gender: string; description: string }>
-  >([]);
+  const [voiceProbe, setVoiceProbe] = useState<VoiceProbeState | null>(null);
+  const [edgeVoices, setEdgeVoices] = useState<EdgeVoiceOption[]>([]);
   const [voiceSampleText, setVoiceSampleText] = useState(
     'Voici un aperçu net de ta nouvelle voix studio en français, prête pour tes Shorts.'
   );
@@ -1150,143 +1121,20 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F6F5F1] text-[#14161B] flex flex-col">
       {/* Compact Studio Navigation Bar */}
-      <header className="w-full border-b border-[#E3DED3] bg-[#FCFBF8]">
-        <div className="max-w-[1160px] mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-4">
-          <span
-            className="text-xs sm:text-base font-extrabold tracking-tight text-[#14161B] whitespace-nowrap shrink-0"
-            style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
-          >
-            <span className="sm:hidden">Short</span>
-            <span className="hidden sm:inline">Studio Short</span>
-          </span>
-
-          <nav aria-label="Modes du studio" className="inline-flex items-center gap-0.5 sm:gap-1 p-0.5 sm:p-1 bg-[#EAE7DF] rounded-xl min-w-0 max-w-full overflow-x-auto">
-            <button
-              type="button"
-              onClick={() => {
-                void fetchWorkspace();
-                setViewMode('player');
-              }}
-              aria-pressed={viewMode === 'player'}
-              className={`inline-flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === 'player'
-                  ? 'bg-[#FCFBF8] text-[#14161B] shadow-sm'
-                  : 'text-[#5C5F68] hover:text-[#14161B]'
-              }`}
-            >
-              <Film className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span className="sm:hidden">Lecteur</span>
-              <span className="hidden sm:inline">Lecteur Short</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsPlaying(false);
-                void fetchWorkspace();
-                setViewMode('studio');
-              }}
-              aria-pressed={viewMode === 'studio'}
-              className={`inline-flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === 'studio'
-                  ? 'bg-[#14161B] text-white shadow-sm'
-                  : 'text-[#5C5F68] hover:text-[#14161B]'
-              }`}
-            >
-              <SlidersHorizontal className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span className="sm:hidden">Studio</span>
-              <span className="hidden sm:inline">Studio Feedback</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsPlaying(false);
-                setViewMode('recorder');
-              }}
-              aria-pressed={viewMode === 'recorder'}
-              className={`inline-flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === 'recorder'
-                  ? 'bg-[#FCFBF8] text-[#14161B] shadow-sm'
-                  : 'text-[#5C5F68] hover:text-[#14161B]'
-              }`}
-            >
-              <Video className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span>Prompteur</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsPlaying(false);
-                setViewMode('research');
-              }}
-              aria-pressed={viewMode === 'research'}
-              className={`inline-flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === 'research'
-                  ? 'bg-[#258EFF] text-white shadow-sm'
-                  : 'text-[#5C5F68] hover:text-[#14161B]'
-              }`}
-            >
-              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span className="sm:hidden">Veille</span>
-              <span className="hidden sm:inline">Veille &amp; CSV</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="nav-batch-tab"
-              onClick={() => {
-                setIsPlaying(false);
-                setViewMode('batch');
-              }}
-              aria-pressed={viewMode === 'batch'}
-              className={`inline-flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === 'batch'
-                  ? 'bg-[#258EFF] text-white shadow-sm'
-                  : 'text-[#5C5F68] hover:text-[#14161B]'
-              }`}
-            >
-              <Layers className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span className="sm:hidden">Masse</span>
-              <span className="hidden sm:inline">En masse</span>
-            </button>
-
-            <button
-              type="button"
-              data-testid="nav-publish-tab"
-              onClick={() => {
-                setIsPlaying(false);
-                void fetchWorkspace();
-                setViewMode('publish');
-              }}
-              aria-pressed={viewMode === 'publish'}
-              className={`inline-flex items-center gap-1 px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                viewMode === 'publish'
-                  ? 'bg-[#059669] text-white shadow-sm'
-                  : 'text-[#5C5F68] hover:text-[#14161B]'
-              }`}
-            >
-              <CalendarClock className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 hidden sm:inline" aria-hidden="true" />
-              <span className="sm:hidden">Publier</span>
-              <span className="hidden sm:inline">Publication</span>
-            </button>
-          </nav>
-
-          <button
-            type="button"
-            data-testid="open-voice-modal-btn"
-            onClick={() => {
-              setShowVoiceModal(true);
-              void fetchVoiceStatus();
-            }}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E3DED3] bg-white hover:border-[#258EFF] text-[11px] sm:text-xs font-bold text-[#14161B] cursor-pointer shrink-0 whitespace-nowrap transition-colors"
-          >
-            <Mic className="w-3.5 h-3.5 text-[#258EFF]" aria-hidden="true" />
-            <span>Voix FR</span>
-          </button>
-        </div>
-      </header>
+      <AppHeader
+        viewMode={viewMode}
+        onSelectMode={(nextMode) => {
+          if (nextMode !== 'player') setIsPlaying(false);
+          if (nextMode === 'player' || nextMode === 'studio' || nextMode === 'publish') {
+            void fetchWorkspace();
+          }
+          setViewMode(nextMode);
+        }}
+        onOpenVoiceModal={() => {
+          setShowVoiceModal(true);
+          void fetchVoiceStatus();
+        }}
+      />
 
       {viewMode === 'studio' ? (
         <StudioWorkspace
@@ -1658,674 +1506,74 @@ export default function App() {
 
             {/* Right Column: Saved Videos Shelf & 3-Way Synchronization */}
             <aside className="lg:col-span-7 space-y-4">
-              {/* Saved Videos Library */}
-              <section
-                data-testid="saved-videos-shelf"
-                aria-label="Mes vidéos sauvegardées"
-                className="bg-[#FCFBF8] border border-[#E3DED3] rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2
-                      className="text-base sm:text-lg font-extrabold tracking-tight text-[#14161B]"
-                      style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
-                    >
-                      Mes vidéos sauvegardées
-                    </h2>
-                    <p className="text-xs text-[#5C5F68]">
-                      {projects.length} Short(s) enregistré(s) · prêts à lire, télécharger ou publier
-                    </p>
-                  </div>
+              <SavedVideosShelf
+                projects={projects}
+                activeProjectId={activeProject?.id}
+                renderingProjectId={renderingProjectId}
+                synthesizingProjectId={synthesizingProjectId}
+                onOpenBatch={() => {
+                  setIsPlaying(false);
+                  setViewMode('batch');
+                }}
+                onActivateProject={handleActivateProject}
+                onSynthesizeVoice={handleSynthesizeProjectVoice}
+                onDownloadProject={handleDownloadSpecificProject}
+                onRenderProjectMp4={handleRenderProjectMp4}
+                onOpenInStudio={async (projId) => {
+                  await handleActivateProject(projId);
+                  setViewMode('studio');
+                }}
+              />
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsPlaying(false);
-                      setViewMode('batch');
-                    }}
-                    className="h-8 px-3 rounded-lg bg-[#258EFF] hover:bg-[#14161B] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-                  >
-                    <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                    + En masse
-                  </button>
-                </div>
-
-                {projects.length === 0 ? (
-                  <div className="p-6 rounded-xl border border-dashed border-[#E3DED3] text-center text-xs text-[#5C5F68]">
-                    Aucune vidéo sauvegardée pour l’instant. Lancez une création en masse pour générer vos premiers Shorts.
-                  </div>
-                ) : (
-                  <div className="space-y-2.5">
-                    {projects.map((proj) => {
-                      const isActive = proj.id === activeProject?.id;
-                      const verObj = (proj.versions || []).find(
-                        (v) => v.version === proj.currentVersion
-                      );
-                      const mp4Ready = Boolean(
-                        proj.hasMp4 || verObj?.hasMp4 || proj.isFlagshipReactStage
-                      );
-                      const thumbUrl = verObj?.contactSheetUrl?.endsWith('_contact.jpg')
-                        ? verObj.contactSheetUrl.replace('_contact.jpg', '_thumb.jpg')
-                        : undefined;
-                      const isRenderingThis = renderingProjectId === proj.id;
-
-                      return (
-                        <div
-                          key={proj.id}
-                          data-testid={`saved-video-card-${proj.id}`}
-                          className={`p-3 rounded-xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                            isActive
-                              ? 'border-[#258EFF] bg-[#258EFF]/[0.04]'
-                              : 'border-[#E3DED3] bg-white hover:border-[#14161B]/25'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-10 h-[70px] rounded-lg border border-[#E3DED3] bg-[#F1EEE6] overflow-hidden shrink-0 flex items-center justify-center">
-                              {thumbUrl ? (
-                                <img
-                                  src={thumbUrl}
-                                  alt={proj.title}
-                                  className="w-full h-full object-cover"
-                                />
-                              ) : (
-                                <Film className="w-4 h-4 text-[#258EFF]" aria-hidden="true" />
-                              )}
-                            </div>
-
-                            <div className="min-w-0 space-y-1">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span
-                                  className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                    mp4Ready
-                                      ? 'bg-[#059669]/12 text-[#047857]'
-                                      : 'bg-[#D97706]/12 text-[#B45309]'
-                                  }`}
-                                >
-                                  {mp4Ready ? 'MP4 prêt' : 'MP4 à générer'}
-                                </span>
-                                {!proj.isFlagshipReactStage && (
-                                  <span
-                                    className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                      proj.audioTrackUrl
-                                        ? 'bg-[#258EFF]/12 text-[#1D4ED8]'
-                                        : 'bg-[#EAE7DF] text-[#5C5F68]'
-                                    }`}
-                                  >
-                                    {proj.audioTrackUrl ? 'Voix FR' : 'Sans voix'}
-                                  </span>
-                                )}
-                                <span className="text-[11px] font-mono text-[#5C5F68] tabular-nums">
-                                  {proj.currentVersion} · {proj.duration.toFixed(1)} s
-                                </span>
-                              </div>
-                              <div className="text-xs sm:text-sm font-bold text-[#14161B] truncate">
-                                {proj.title}
-                              </div>
-                              <div className="text-[11px] text-[#5C5F68] truncate">
-                                {proj.topicCategory || 'Short'} · 1080×1920
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
-                            <button
-                              type="button"
-                              onClick={() => void handleActivateProject(proj.id)}
-                              className={`h-8 px-2.5 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap ${
-                                isActive
-                                  ? 'bg-[#14161B] text-white'
-                                  : 'border border-[#E3DED3] bg-[#FCFBF8] hover:border-[#258EFF] text-[#14161B]'
-                              }`}
-                            >
-                              <Play className="w-3 h-3" aria-hidden="true" />
-                              Lire
-                            </button>
-
-                            {!proj.isFlagshipReactStage && (
-                              <button
-                                type="button"
-                                disabled={Boolean(synthesizingProjectId)}
-                                onClick={() => void handleSynthesizeProjectVoice(proj.id)}
-                                title="Générer ou régénérer la voix FR (VoiceStudio / Rémy Neural)"
-                                className="h-8 px-2.5 rounded-lg border border-[#E3DED3] bg-[#FCFBF8] hover:border-[#258EFF] disabled:opacity-60 text-[11px] font-semibold text-[#14161B] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                              >
-                                {synthesizingProjectId === proj.id ? (
-                                  <Loader2 className="w-3 h-3 animate-spin" />
-                                ) : (
-                                  <Mic className="w-3 h-3 text-[#258EFF]" aria-hidden="true" />
-                                )}
-                                {proj.audioTrackUrl ? 'Voix' : 'Générer voix'}
-                              </button>
-                            )}
-
-                            {mp4Ready ? (
-                              <button
-                                type="button"
-                                onClick={() => void handleDownloadSpecificProject(proj)}
-                                className="h-8 px-2.5 rounded-lg border border-[#E3DED3] bg-[#FCFBF8] hover:border-[#258EFF] text-[11px] font-semibold text-[#14161B] inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                              >
-                                <Download className="w-3 h-3" aria-hidden="true" />
-                                MP4
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={Boolean(renderingProjectId)}
-                                onClick={() => void handleRenderProjectMp4(proj.id)}
-                                className="h-8 px-2.5 rounded-lg bg-[#258EFF] hover:bg-[#14161B] disabled:opacity-60 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
-                              >
-                                {isRenderingThis ? (
-                                  <Loader2 className="w-3 h-3 animate-spin" />
-                                ) : (
-                                  <Film className="w-3 h-3" aria-hidden="true" />
-                                )}
-                                Générer MP4
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={async () => {
-                                await handleActivateProject(proj.id);
-                                setViewMode('studio');
-                              }}
-                              className="h-8 px-2.5 rounded-lg border border-[#E3DED3] bg-[#FCFBF8] hover:border-[#14161B] text-[11px] font-semibold text-[#5C5F68] hover:text-[#14161B] cursor-pointer whitespace-nowrap"
-                            >
-                              Studio
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-
-              {/* Unified 3-Way Synchronization Panel */}
-              <section
-                data-testid="sync-panel"
-                aria-label="Synchronisation GitHub et Railway"
-                className="bg-[#FCFBF8] border border-[#E3DED3] rounded-2xl p-4 sm:p-5 space-y-3 shadow-xs"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#14161B]">
-                      <Cloud className="w-4 h-4 text-[#258EFF] shrink-0" aria-hidden="true" />
-                      <span>Synchronisation Studio · GitHub · Railway</span>
-                    </div>
-                    <div className="flex items-center gap-2 flex-wrap text-[11px]">
-                      <span
-                        className={`px-2 py-0.5 rounded font-semibold whitespace-nowrap ${
-                          syncStatus?.githubConnected
-                            ? 'bg-[#059669]/12 text-[#047857]'
-                            : 'bg-[#EAE7DF] text-[#5C5F68]'
-                        }`}
-                      >
-                        GitHub :{' '}
-                        {syncStatus?.githubConnected
-                          ? syncStatus.githubRepo || 'Connecté'
-                          : 'À configurer'}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded font-semibold whitespace-nowrap ${
-                          syncStatus?.railwayConnected
-                            ? 'bg-[#258EFF]/12 text-[#1D4ED8]'
-                            : 'bg-[#EAE7DF] text-[#5C5F68]'
-                        }`}
-                      >
-                        Railway : {syncStatus?.railwayConnected ? 'Connecté' : 'Optionnel'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => setShowSyncSettings((v) => !v)}
-                      aria-expanded={showSyncSettings}
-                      className="h-9 px-3 rounded-xl border border-[#E3DED3] bg-white hover:border-[#14161B] text-xs font-semibold text-[#14161B] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-                    >
-                      <Settings2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      Configurer
-                    </button>
-
-                    <button
-                      type="button"
-                      data-testid="sync-now-btn"
-                      disabled={syncing}
-                      onClick={() => void handleSyncAllNow()}
-                      className="h-9 px-3.5 rounded-xl bg-[#14161B] hover:bg-[#258EFF] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
-                    >
-                      {syncing ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                      Synchroniser tout
-                    </button>
-                  </div>
-                </div>
-
-                {syncStatus?.lastSyncSummary && !syncMsg && !syncErr && (
-                  <p className="text-[11px] text-[#5C5F68] truncate">
-                    Dernière synchro : {syncStatus.lastSyncSummary}
-                  </p>
-                )}
-
-                {(syncMsg || syncErr) && (
-                  <div
-                    role="status"
-                    className={`px-3 py-2 rounded-xl text-xs font-semibold ${
-                      syncErr
-                        ? 'bg-[#DC2626]/10 text-[#DC2626]'
-                        : 'bg-[#059669]/10 text-[#047857]'
-                    }`}
-                  >
-                    {syncErr || syncMsg}
-                  </div>
-                )}
-
-                {showSyncSettings && (
-                  <form
-                    onSubmit={handleSaveSyncSettings}
-                    className="pt-3 border-t border-[#E3DED3] space-y-2.5 text-xs"
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="sync-railway-url"
-                          className="block text-[11px] font-semibold text-[#5C5F68]"
-                        >
-                          URL publique Railway (pour envoi direct des vidéos)
-                        </label>
-                        <input
-                          id="sync-railway-url"
-                          type="url"
-                          value={railwayInput}
-                          onChange={(e) => setRailwayInput(e.target.value)}
-                          placeholder="https://studio-video-....up.railway.app"
-                          className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-white font-mono text-[11px] text-[#14161B]"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="sync-github-repo"
-                          className="block text-[11px] font-semibold text-[#5C5F68]"
-                        >
-                          Dépôt GitHub (proprietaire/repo)
-                        </label>
-                        <input
-                          id="sync-github-repo"
-                          type="text"
-                          value={githubRepoInput}
-                          onChange={(e) => setGithubRepoInput(e.target.value)}
-                          placeholder="gabrieltieche-hue/Studio-Video-final-ultime"
-                          className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-white font-mono text-[11px] text-[#14161B]"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label
-                        htmlFor="sync-github-token"
-                        className="block text-[11px] font-semibold text-[#5C5F68]"
-                      >
-                        Token GitHub (PAT · laissé masqué, laissez vide pour conserver l&apos;actuel)
-                      </label>
-                      <input
-                        id="sync-github-token"
-                        type="password"
-                        value={githubTokenInput}
-                        onChange={(e) => setGithubTokenInput(e.target.value)}
-                        placeholder={
-                          syncStatus?.githubTokenMasked
-                            ? `Actuel : ${syncStatus.githubTokenMasked}`
-                            : 'github_pat_...'
-                        }
-                        className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-white font-mono text-[11px] text-[#14161B]"
-                      />
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          data-testid="test-railway-btn"
-                          disabled={testingRailway || syncing || !railwayInput.trim()}
-                          onClick={() => void handleTestRailway()}
-                          className="h-8 px-3 rounded-lg border border-[#E3DED3] bg-white hover:border-[#258EFF] disabled:opacity-50 text-[11px] font-semibold text-[#14161B] inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          {testingRailway && <Loader2 className="w-3 h-3 animate-spin" />}
-                          Tester Railway
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={syncing || !railwayInput.trim()}
-                          onClick={() => void handlePullRailway()}
-                          className="h-8 px-3 rounded-lg border border-[#E3DED3] bg-white hover:border-[#258EFF] disabled:opacity-50 text-[11px] font-semibold text-[#14161B] cursor-pointer"
-                        >
-                          Importer depuis Railway
-                        </button>
-                      </div>
-
-                      <button
-                        type="submit"
-                        data-testid="save-sync-btn"
-                        className="h-8 px-4 rounded-lg bg-[#258EFF] hover:bg-[#14161B] text-white text-[11px] font-bold cursor-pointer"
-                      >
-                        Enregistrer
-                      </button>
-                    </div>
-
-                    {railwayProbe && (
-                      <div
-                        data-testid="railway-probe-status"
-                        className={`px-2.5 py-1.5 rounded-lg text-[11px] leading-snug ${
-                          railwayProbe.syncReady
-                            ? 'bg-[#059669]/10 text-[#047857]'
-                            : 'bg-[#D97706]/10 text-[#92400E]'
-                        }`}
-                      >
-                        <span className="font-bold">
-                          {railwayProbe.syncReady ? 'Railway prêt' : 'Mise à jour Railway requise'}
-                          {railwayProbe.remoteVersion ? ` (${railwayProbe.remoteVersion})` : ''} :
-                        </span>{' '}
-                        {railwayProbe.syncReady
-                          ? 'les routes de synchronisation directe répondent.'
-                          : railwayProbe.hint || railwayProbe.error}
-                      </div>
-                    )}
-                  </form>
-                )}
-              </section>
+              <SyncPanel
+                syncStatus={syncStatus}
+                syncing={syncing}
+                testingRailway={testingRailway}
+                railwayProbe={railwayProbe}
+                syncMsg={syncMsg}
+                syncErr={syncErr}
+                showSyncSettings={showSyncSettings}
+                railwayInput={railwayInput}
+                githubRepoInput={githubRepoInput}
+                githubTokenInput={githubTokenInput}
+                onToggleSettings={() => setShowSyncSettings((v) => !v)}
+                onSyncNow={handleSyncAllNow}
+                onChangeRailwayInput={setRailwayInput}
+                onChangeGithubRepoInput={setGithubRepoInput}
+                onChangeGithubTokenInput={setGithubTokenInput}
+                onTestRailway={() => handleTestRailway()}
+                onPullRailway={handlePullRailway}
+                onSaveSettings={handleSaveSyncSettings}
+              />
             </aside>
           </div>
         </div>
       )}
 
-      {/* Voice Engine Modal (debpalash/voicestudio + Rémy Neural FR) */}
-      {showVoiceModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="voice-modal-title"
-          data-testid="voice-engine-modal"
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4"
-        >
-          <div className="w-full max-w-[640px] max-h-[90vh] overflow-y-auto bg-[#FCFBF8] border border-[#E3DED3] rounded-2xl shadow-xl p-5 sm:p-6 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#258EFF]">
-                  MOTEUR VOCAL STUDIO · ZÉRO QUOTA
-                </div>
-                <h2
-                  id="voice-modal-title"
-                  className="text-lg sm:text-xl font-extrabold text-[#14161B]"
-                  style={{ fontFamily: '"Bricolage Grotesque", sans-serif' }}
-                >
-                  VoiceStudio &amp; Voix Neuronale FR
-                </h2>
-              </div>
-              <button
-                type="button"
-                aria-label="Fermer la fenêtre Voix FR"
-                onClick={() => setShowVoiceModal(false)}
-                className="w-8 h-8 rounded-lg border border-[#E3DED3] bg-white hover:border-[#14161B] flex items-center justify-center text-[#5C5F68] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-[#E3DED3] bg-[#F6F5F1] text-xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <span
-                  className={`px-2 py-0.5 rounded-md font-bold whitespace-nowrap shrink-0 ${
-                    voiceProbe?.reachable
-                      ? 'bg-[#059669]/15 text-[#047857]'
-                      : 'bg-[#258EFF]/12 text-[#1D4ED8]'
-                  }`}
-                >
-                  {voiceStatusLoading
-                    ? 'Vérification…'
-                    : voiceProbe?.reachable
-                      ? 'VoiceStudio connecté'
-                      : 'Repli Rémy Neural FR actif'}
-                </span>
-                <span className="text-[#5C5F68] truncate font-mono text-[11px]">
-                  {voiceProbe?.reachable
-                    ? voiceProbe.url
-                    : 'Serveur VoiceStudio local non détecté · voix Edge FR active'}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => void fetchVoiceStatus()}
-                disabled={voiceStatusLoading}
-                className="px-2.5 py-1 rounded-lg border border-[#E3DED3] bg-white hover:border-[#258EFF] text-[11px] font-semibold text-[#14161B] cursor-pointer"
-              >
-                Actualiser
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveVoiceConfig} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold text-[#14161B]">
-                  Mode de synthèse vocale
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {(
-                    [
-                      { id: 'auto', label: 'Auto (VoiceStudio → Neural FR)' },
-                      { id: 'voicestudio', label: 'VoiceStudio uniquement' },
-                      { id: 'edge_neural', label: 'Neural FR intégré' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setVoiceConfig((c) => ({ ...c, engine: opt.id }))}
-                      className={`p-2 rounded-xl border text-left text-[11px] font-bold cursor-pointer ${
-                        voiceConfig.engine === opt.id
-                          ? 'border-[#258EFF] bg-[#258EFF]/8 text-[#14161B]'
-                          : 'border-[#E3DED3] bg-white text-[#5C5F68]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl border border-[#E3DED3] bg-white space-y-2.5">
-                <div className="text-xs font-bold text-[#14161B]">
-                  Serveur VoiceStudio (debpalash/voicestudio · OpenAI-compatible)
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="space-y-1">
-                    <label htmlFor="vs-url" className="block text-[11px] font-semibold text-[#5C5F68]">
-                      URL VoiceStudio
-                    </label>
-                    <input
-                      id="vs-url"
-                      type="url"
-                      value={voiceConfig.voicestudioUrl}
-                      onChange={(e) =>
-                        setVoiceConfig((c) => ({ ...c, voicestudioUrl: e.target.value }))
-                      }
-                      placeholder="http://127.0.0.1:8787"
-                      className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-[#FCFBF8] font-mono text-xs text-[#14161B]"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="vs-model" className="block text-[11px] font-semibold text-[#5C5F68]">
-                      Modèle (omnivoice, voxcpm2, cosyvoice…)
-                    </label>
-                    <input
-                      id="vs-model"
-                      type="text"
-                      value={voiceConfig.voicestudioModel}
-                      onChange={(e) =>
-                        setVoiceConfig((c) => ({ ...c, voicestudioModel: e.target.value }))
-                      }
-                      placeholder="omnivoice"
-                      className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-[#FCFBF8] font-mono text-xs text-[#14161B]"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="vs-voice" className="block text-[11px] font-semibold text-[#5C5F68]">
-                      Profil / Voix clonée
-                    </label>
-                    <input
-                      id="vs-voice"
-                      type="text"
-                      value={voiceConfig.voicestudioVoice}
-                      onChange={(e) =>
-                        setVoiceConfig((c) => ({ ...c, voicestudioVoice: e.target.value }))
-                      }
-                      placeholder="default"
-                      className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-[#FCFBF8] font-mono text-xs text-[#14161B]"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label htmlFor="vs-instruct" className="block text-[11px] font-semibold text-[#5C5F68]">
-                      Direction de ton (instruct)
-                    </label>
-                    <input
-                      id="vs-instruct"
-                      type="text"
-                      value={voiceConfig.voicestudioInstruct}
-                      onChange={(e) =>
-                        setVoiceConfig((c) => ({ ...c, voicestudioInstruct: e.target.value }))
-                      }
-                      className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-[#FCFBF8] text-xs text-[#14161B]"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label htmlFor="edge-voice-select" className="block text-xs font-bold text-[#14161B]">
-                  Voix Neuronale FR intégrée (sans clé API)
-                </label>
-                <select
-                  id="edge-voice-select"
-                  value={voiceConfig.edgeVoice}
-                  onChange={(e) =>
-                    setVoiceConfig((c) => ({ ...c, edgeVoice: e.target.value }))
-                  }
-                  className="w-full h-10 px-3 rounded-xl border border-[#E3DED3] bg-white text-xs font-semibold text-[#14161B]"
-                >
-                  {(edgeVoices.length > 0
-                    ? edgeVoices
-                    : [
-                        {
-                          id: 'fr-FR-RemyMultilingualNeural',
-                          label: 'Rémy Neural FR',
-                          description: 'Voix masculine claire et naturelle',
-                        },
-                        {
-                          id: 'fr-FR-HenriNeural',
-                          label: 'Henri Neural FR',
-                          description: 'Voix masculine posée et grave',
-                        },
-                        {
-                          id: 'fr-FR-VivienneMultilingualNeural',
-                          label: 'Vivienne Neural FR',
-                          description: 'Voix féminine fluide',
-                        },
-                      ]
-                  ).map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.label} — {v.description}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="p-3.5 rounded-xl border border-[#E3DED3] bg-[#F6F5F1] space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-[#14161B]">Test audio instantané</span>
-                  {voicePreviewMeta && (
-                    <span className="text-[11px] font-mono text-[#047857] font-semibold">
-                      {voicePreviewMeta}
-                    </span>
-                  )}
-                </div>
-                <textarea
-                  rows={2}
-                  value={voiceSampleText}
-                  onChange={(e) => setVoiceSampleText(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-[#E3DED3] bg-white text-xs text-[#14161B]"
-                />
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    data-testid="voice-preview-btn"
-                    disabled={voicePreviewing}
-                    onClick={() => void handlePreviewVoice()}
-                    className="h-9 px-3.5 rounded-xl bg-[#258EFF] hover:bg-[#14161B] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {voicePreviewing ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <Volume2 className="w-3.5 h-3.5" />
-                    )}
-                    Écouter un extrait
-                  </button>
-                  {voicePreviewAudioUrl && (
-                    <audio controls autoPlay src={voicePreviewAudioUrl} className="h-9 flex-1 min-w-[200px]" />
-                  )}
-                </div>
-              </div>
-
-              {(voiceMsg || voiceErr) && (
-                <div
-                  role="status"
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold ${
-                    voiceErr ? 'bg-[#DC2626]/10 text-[#DC2626]' : 'bg-[#059669]/10 text-[#047857]'
-                  }`}
-                >
-                  {voiceErr || voiceMsg}
-                </div>
-              )}
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E3DED3]">
-                {activeProject && !isFlagshipReactPlayer ? (
-                  <button
-                    type="button"
-                    disabled={Boolean(synthesizingProjectId)}
-                    onClick={() => void handleSynthesizeProjectVoice(activeProject.id)}
-                    className="h-9 px-3.5 rounded-xl border border-[#E3DED3] bg-white hover:border-[#258EFF] disabled:opacity-60 text-xs font-bold text-[#14161B] inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    {synthesizingProjectId === activeProject.id ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : (
-                      <RefreshCw className="w-3.5 h-3.5 text-[#258EFF]" />
-                    )}
-                    Régénérer la voix du Short actif
-                  </button>
-                ) : (
-                  <span className="text-[11px] text-[#5C5F68]">
-                    Appliqué automatiquement aux prochains Shorts.
-                  </span>
-                )}
-
-                <button
-                  type="submit"
-                  data-testid="save-voice-config-btn"
-                  disabled={voiceSaving}
-                  className="h-9 px-4 rounded-xl bg-[#14161B] hover:bg-[#258EFF] disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  {voiceSaving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  Enregistrer
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <VoiceEngineModal
+        open={showVoiceModal}
+        voiceConfig={voiceConfig}
+        voiceProbe={voiceProbe}
+        edgeVoices={edgeVoices}
+        voiceStatusLoading={voiceStatusLoading}
+        voiceSaving={voiceSaving}
+        voicePreviewing={voicePreviewing}
+        synthesizingProjectId={synthesizingProjectId}
+        voiceSampleText={voiceSampleText}
+        voicePreviewAudioUrl={voicePreviewAudioUrl}
+        voicePreviewMeta={voicePreviewMeta}
+        voiceMsg={voiceMsg}
+        voiceErr={voiceErr}
+        activeProject={activeProject}
+        isFlagshipReactPlayer={isFlagshipReactPlayer}
+        onClose={() => setShowVoiceModal(false)}
+        onRefreshStatus={fetchVoiceStatus}
+        onChangeConfig={setVoiceConfig}
+        onChangeSampleText={setVoiceSampleText}
+        onPreviewVoice={handlePreviewVoice}
+        onSaveConfig={handleSaveVoiceConfig}
+        onSynthesizeProjectVoice={handleSynthesizeProjectVoice}
+      />
     </div>
   );
 }

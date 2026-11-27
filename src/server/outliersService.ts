@@ -1,6 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { GoogleGenAI, Type } from '@google/genai';
+import { Type } from '@google/genai';
+import {
+  DEFAULT_GEMINI_MODEL,
+  createGeminiClient,
+  extractJsonFromModelText,
+  generateContentWithRetry,
+  isGeminiConfigured,
+} from './geminiClient';
 import {
   scoreOutliers,
   type OutlierCandidate,
@@ -243,22 +250,14 @@ async function scanOutliersWithGeminiWebFallback(
     }
   >
 > {
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   const sampleCreators = creators.slice(0, 6);
 
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+  if (!isGeminiConfigured()) {
     return buildLocalOutlierTemplates(sampleCreators);
   }
 
   try {
-    const ai = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
+    const ai = createGeminiClient();
     const today = new Date().toISOString().slice(0, 10);
     const creatorDesc = sampleCreators
       .map((c) => `- ${c.handle} (${c.platform}) : ${c.niche} · format : ${c.signatureFormat}`)
@@ -275,9 +274,10 @@ async function scanOutliersWithGeminiWebFallback(
       .filter(Boolean)
       .join('\n\n');
 
-    const response = await Promise.race([
-      ai.models.generateContent({
-        model: 'gemini-4-hydrogen',
+    const response = await generateContentWithRetry(
+      ai,
+      {
+        model: DEFAULT_GEMINI_MODEL,
         contents: prompt,
         config: {
           tools: [{ googleSearch: {} }],
@@ -301,23 +301,23 @@ async function scanOutliersWithGeminiWebFallback(
             },
           },
         },
-      }),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error('Gemini outlier scan timeout after 14s')), 14_000)
-      ),
-    ]);
+      },
+      { timeoutMs: 14_000, maxPrimaryAttempts: 2, maxFallbackAttempts: 1, retryDelaysMs: [800] }
+    );
 
-    const parsed = JSON.parse(response.text || '[]') as Array<{
-      creatorHandle: string;
-      platform: string;
-      titleOrHook: string;
-      views: number;
-      likes?: number;
-      comments?: number;
-      remakeAngle?: string;
-      suggestedHook?: string;
-      url?: string;
-    }>;
+    const parsed = extractJsonFromModelText<
+      Array<{
+        creatorHandle: string;
+        platform: string;
+        titleOrHook: string;
+        views: number;
+        likes?: number;
+        comments?: number;
+        remakeAngle?: string;
+        suggestedHook?: string;
+        url?: string;
+      }>
+    >(response.text, []);
 
     if (Array.isArray(parsed) && parsed.length > 0) {
       return parsed.map((row, idx) => {

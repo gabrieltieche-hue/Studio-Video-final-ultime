@@ -181,3 +181,42 @@ test('filterTopicRows filters by category, status, and search query', () => {
   assert.equal(filterTopicRows(rows, { status: 'Candidat' }).length, 1);
   assert.equal(filterTopicRows(rows, { search: 'novembre' }).length, 1);
 });
+
+test('repository shorts-topics.csv parses without shifted columns or fallback 75 scores', async () => {
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+  const csvPath = path.resolve(process.cwd(), 'video-agent/shorts-topics.csv');
+  const raw = fs.readFileSync(csvPath, 'utf-8');
+  const rows = parseCsv(raw);
+  assert.ok(rows.length >= 11);
+
+  const sh008 = rows.find((r) => r.id === 'SH-008');
+  assert.ok(sh008);
+  assert.equal(
+    sh008.theme,
+    'SMIC +1,6 % dès le 1er décembre : ce que Bercy chiffre sur 20 000 emplois'
+  );
+  assert.equal(sh008.score_viral_fr, 95);
+  assert.equal(sh008.score_actualite, 98);
+  assert.equal(sh008.score_save_share, 92);
+
+  const sh010 = rows.find((r) => r.id === 'SH-010');
+  assert.ok(sh010);
+  assert.equal(
+    sh010.theme,
+    'Livret A à 1,7 % face à la dette OAT à 5 % : où part ton épargne ?'
+  );
+  assert.equal(sh010.score_viral_fr, 93);
+  assert.equal(sh010.score_actualite, 92);
+  assert.equal(sh010.score_save_share, 96);
+
+  for (const row of rows) {
+    assert.ok(row.slug_short.length >= 4, `${row.id} missing slug_short`);
+    assert.ok(row.raison_selection.length >= 10, `${row.id} missing raison_selection`);
+    assert.ok(
+      row.score_viral_fr > 75 && row.score_actualite > 75 && row.score_save_share > 75,
+      `${row.id} unexpectedly hit fallback score 75`
+    );
+  }
+});
+

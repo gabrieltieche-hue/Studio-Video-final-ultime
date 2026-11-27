@@ -1,6 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { GoogleGenAI, Type } from '@google/genai';
+import { ThinkingLevel, Type, type GoogleGenAI } from '@google/genai';
+import {
+  DEFAULT_GEMINI_MODEL,
+  createGeminiClient,
+  extractJsonFromModelText,
+  generateContentWithRetry,
+} from '../server/geminiClient';
 import {
   appendSessionToCsv,
   parseCsv,
@@ -67,23 +73,6 @@ export function updateTopicStatus(
   return updated;
 }
 
-function createGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-    throw new Error(
-      'GEMINI_API_KEY manquante ou non configurée. Configurez-la dans Settings > Secrets.'
-    );
-  }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
-}
-
 function buildNextSessionId(existingRows: TopicCsvRow[], dateIso: string): string {
   const prefix = `REQ-${dateIso}-`;
   let maxSeq = 0;
@@ -101,13 +90,18 @@ async function runGroundedPillarSearch(
   pillar: string,
   queryPrompt: string
 ): Promise<{ pillar: string; summary: string; sources: GroundingSource[] }> {
-  const response = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
-    contents: queryPrompt,
-    config: {
-      tools: [{ googleSearch: {} }],
+  const response = await generateContentWithRetry(
+    ai,
+    {
+      model: DEFAULT_GEMINI_MODEL,
+      contents: queryPrompt,
+      config: {
+        tools: [{ googleSearch: {} }],
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      },
     },
-  });
+    { timeoutMs: 35_000 }
+  );
 
   const chunks =
     response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
@@ -183,107 +177,113 @@ export async function runDeepTopicResearchAndUpdateCsv(
     .join('\n\n');
 
   // Pass 2: Structured scoring & candidate generation across 5 categories (/outliers methodology)
-  const synthesisResponse = await ai.models.generateContent({
-    model: 'gemini-4-hydrogen',
-    contents: [
-      `Tu es le stratège éditorial d'une chaîne française de Shorts viraux style @melvynxdev (ton direct, analytique, zéro blabla, faits chiffrés, 42-52s).`,
-      `Date du jour : ${dateIso}. ${focusClause}`,
-      `Voici les thèmes DÉJÀ présents dans notre fichier CSV (INTERDIT de les répéter ou de proposer un doublon proche) :\n${existingThemesList || '(aucun)'}`,
-      `Voici le dossier de recherche web temps réel collecté à l'instant :\n${researchContext}`,
-      `À partir de ces recherches réelles, applique la méthode /outliers pour identifier exactement 5 candidats de Shorts à fort effet multiplicateur (Save/Share + curiosité immédiate), un par catégorie parmi : "Actualité", "IA", "Business", "Politique", "Conseils de vie".`,
-      `Règles strictes :`,
-      `- Critère Outlier : privilégie un mécanisme caché, une date légale chiffrée ou un paradoxe mesuré (avant vs réalité) qui donne envie d'envoyer le Short en DM ou de l'enregistrer.`,
-      `- Zéro tiret cadratin (pas de —), zéro blabla type "dans cette vidéo".`,
-      `- Chaque hook_propose doit faire moins de 16 mots et créer un open loop ou une rupture chiffrée immédiate dans les 2 premières secondes.`,
-      `- Chaque hook_ecran doit faire 2 à 4 mots en majuscules percutantes (ex: "-28 % JUNIORS", "DÉCRET 20 NOV").`,
-      `- Note honnêtement score_viral_fr, score_actualite et score_save_share (entre 65 et 98) pour que le meilleur sujet objectif se démarque nettement.`,
-      `- Cite uniquement des sources issues des recherches ci-dessus dans le champ sources.`,
-    ].join('\n\n'),
-    config: {
-      responseMimeType: 'application/json',
-      responseSchema: {
-        type: Type.ARRAY,
-        items: {
-          type: Type.OBJECT,
-          properties: {
-            categorie: {
-              type: Type.STRING,
-              description:
-                'Une catégorie parmi Actualité, IA, Business, Politique, Conseils de vie',
+  const synthesisResponse = await generateContentWithRetry(
+    ai,
+    {
+      model: DEFAULT_GEMINI_MODEL,
+      contents: [
+        `Tu es le stratège éditorial d'une chaîne française de Shorts viraux style @melvynxdev (ton direct, analytique, zéro blabla, faits chiffrés, 42-52s).`,
+        `Date du jour : ${dateIso}. ${focusClause}`,
+        `Voici les thèmes DÉJÀ présents dans notre fichier CSV (INTERDIT de les répéter ou de proposer un doublon proche) :\n${existingThemesList || '(aucun)'}`,
+        `Voici le dossier de recherche web temps réel collecté à l'instant :\n${researchContext}`,
+        `À partir de ces recherches réelles, applique la méthode /outliers pour identifier exactement 5 candidats de Shorts à fort effet multiplicateur (Save/Share + curiosité immédiate), un par catégorie parmi : "Actualité", "IA", "Business", "Politique", "Conseils de vie".`,
+        `Règles strictes :`,
+        `- Critère Outlier : privilégie un mécanisme caché, une date légale chiffrée ou un paradoxe mesuré (avant vs réalité) qui donne envie d'envoyer le Short en DM ou de l'enregistrer.`,
+        `- Zéro tiret cadratin (pas de —), zéro blabla type "dans cette vidéo".`,
+        `- Chaque hook_propose doit faire moins de 16 mots et créer un open loop ou une rupture chiffrée immédiate dans les 2 premières secondes.`,
+        `- Chaque hook_ecran doit faire 2 à 4 mots en majuscules percutantes (ex: "-28 % JUNIORS", "DÉCRET 20 NOV").`,
+        `- Note honnêtement score_viral_fr, score_actualite et score_save_share (entre 65 et 98) pour que le meilleur sujet objectif se démarque nettement.`,
+        `- Cite uniquement des sources issues des recherches ci-dessus dans le champ sources.`,
+      ].join('\n\n'),
+      config: {
+        thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.ARRAY,
+          minItems: '5',
+          maxItems: '5',
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              categorie: {
+                type: Type.STRING,
+                description:
+                  'Une catégorie parmi Actualité, IA, Business, Politique, Conseils de vie',
+              },
+              theme: {
+                type: Type.STRING,
+                description: 'Titre concis du sujet de Short (max 95 caractères)',
+              },
+              angle_viral_fr: {
+                type: Type.STRING,
+                description: 'Angle narratif précis et contre-intuitif pour le public FR',
+              },
+              hook_propose: {
+                type: Type.STRING,
+                description: 'Phrase d ouverture parlée (max 18 mots, percutante)',
+              },
+              hook_ecran: {
+                type: Type.STRING,
+                description: 'Texte affiché à l écran à t=0 (2 à 5 mots max)',
+              },
+              score_viral_fr: {
+                type: Type.INTEGER,
+                description: 'Potentiel viral réseaux sociaux FR sur 100',
+              },
+              score_actualite: {
+                type: Type.INTEGER,
+                description: 'Fraîcheur actualité sur 100',
+              },
+              score_save_share: {
+                type: Type.INTEGER,
+                description: 'Potentiel d enregistrement et partage sur 100',
+              },
+              tension_emotion: {
+                type: Type.STRING,
+                description: 'Émotion dominante (ex: Surprise + Alerte pouvoir d achat)',
+              },
+              plateformes_cibles: {
+                type: Type.STRING,
+                description: 'Ex: TikTok · Reels · YT Shorts',
+              },
+              sources: {
+                type: Type.STRING,
+                description: 'Sources vérifiées séparées par ·',
+              },
+              slug_short: {
+                type: Type.STRING,
+                description: 'Slug kebab-case ASCII sans accent',
+              },
+              raison_selection: {
+                type: Type.STRING,
+                description: 'Justification stratégique du potentiel viral en France',
+              },
             },
-            theme: {
-              type: Type.STRING,
-              description: 'Titre concis du sujet de Short (max 95 caractères)',
-            },
-            angle_viral_fr: {
-              type: Type.STRING,
-              description: 'Angle narratif précis et contre-intuitif pour le public FR',
-            },
-            hook_propose: {
-              type: Type.STRING,
-              description: 'Phrase d ouverture parlée (max 18 mots, percutante)',
-            },
-            hook_ecran: {
-              type: Type.STRING,
-              description: 'Texte affiché à l écran à t=0 (2 à 5 mots max)',
-            },
-            score_viral_fr: {
-              type: Type.INTEGER,
-              description: 'Potentiel viral réseaux sociaux FR sur 100',
-            },
-            score_actualite: {
-              type: Type.INTEGER,
-              description: 'Fraîcheur actualité sur 100',
-            },
-            score_save_share: {
-              type: Type.INTEGER,
-              description: 'Potentiel d enregistrement et partage sur 100',
-            },
-            tension_emotion: {
-              type: Type.STRING,
-              description: 'Émotion dominante (ex: Surprise + Alerte pouvoir d achat)',
-            },
-            plateformes_cibles: {
-              type: Type.STRING,
-              description: 'Ex: TikTok · Reels · YT Shorts',
-            },
-            sources: {
-              type: Type.STRING,
-              description: 'Sources vérifiées séparées par ·',
-            },
-            slug_short: {
-              type: Type.STRING,
-              description: 'Slug kebab-case ASCII sans accent',
-            },
-            raison_selection: {
-              type: Type.STRING,
-              description: 'Justification stratégique du potentiel viral en France',
-            },
+            required: [
+              'categorie',
+              'theme',
+              'angle_viral_fr',
+              'hook_propose',
+              'hook_ecran',
+              'score_viral_fr',
+              'score_actualite',
+              'score_save_share',
+              'tension_emotion',
+              'plateformes_cibles',
+              'sources',
+              'slug_short',
+              'raison_selection',
+            ],
           },
-          required: [
-            'categorie',
-            'theme',
-            'angle_viral_fr',
-            'hook_propose',
-            'hook_ecran',
-            'score_viral_fr',
-            'score_actualite',
-            'score_save_share',
-            'tension_emotion',
-            'plateformes_cibles',
-            'sources',
-            'slug_short',
-            'raison_selection',
-          ],
         },
       },
     },
-  });
+    { timeoutMs: 45_000 }
+  );
 
-  const rawJson = (synthesisResponse.text ?? '[]').trim();
-  const parsed = JSON.parse(rawJson) as Array<
-    Omit<NewTopicCandidate, 'categorie'> & { categorie: string }
-  >;
+  const parsed = extractJsonFromModelText<
+    Array<Omit<NewTopicCandidate, 'categorie'> & { categorie: string }>
+  >(synthesisResponse.text, []);
 
   if (!Array.isArray(parsed) || parsed.length === 0) {
     throw new Error('La synthèse Gemini n’a renvoyé aucun sujet exploitable.');

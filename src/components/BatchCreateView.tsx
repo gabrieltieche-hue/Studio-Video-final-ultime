@@ -8,9 +8,11 @@ import {
   Layers,
   Loader2,
   Play,
+  RotateCcw,
   SlidersHorizontal,
   Sparkles,
   Square,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import {
@@ -85,6 +87,8 @@ export const BatchCreateView: React.FC<BatchCreateViewProps> = ({
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [retryingJobId, setRetryingJobId] = useState<string | null>(null);
+  const [deletingJobId, setDeletingJobId] = useState<string | null>(null);
   const [bulkScheduling, setBulkScheduling] = useState(false);
   const [showPostScheduleBox, setShowPostScheduleBox] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -285,6 +289,55 @@ export const BatchCreateView: React.FC<BatchCreateViewProps> = ({
     }
   };
 
+  const handleRetryJob = async (jobId: string) => {
+    if (retryingJobId) return;
+    setRetryingJobId(jobId);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    try {
+      const res = await fetch(`/api/batch/jobs/${encodeURIComponent(jobId)}/retry`, {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+      const data = (await res.json()) as { job?: BatchJobRecord; error?: string };
+      if (!res.ok || !data.job) {
+        throw new Error(data.error || 'Impossible de relancer ce lot.');
+      }
+      setJobs((prev) => [data.job!, ...prev.filter((j) => j.id !== data.job!.id)]);
+      setSelectedJobId(data.job.id);
+      setSuccessMsg('Lot relancé : reprise des vidéos non terminées.');
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Erreur lors de la relance du lot.');
+    } finally {
+      setRetryingJobId(null);
+    }
+  };
+
+  const handleDeleteJob = async (jobId: string) => {
+    if (deletingJobId) return;
+    setDeletingJobId(jobId);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`/api/batch/jobs/${encodeURIComponent(jobId)}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      });
+      const data = (await res.json()) as { success?: boolean; error?: string };
+      if (!res.ok) {
+        throw new Error(data.error || 'Impossible de supprimer ce lot.');
+      }
+      setJobs((prev) => {
+        const remaining = prev.filter((j) => j.id !== jobId);
+        setSelectedJobId((cur) => (cur === jobId ? remaining[0]?.id || null : cur));
+        return remaining;
+      });
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Erreur lors de la suppression du lot.');
+    } finally {
+      setDeletingJobId(null);
+    }
+  };
+
   const handleBulkScheduleExisting = async (jobId: string) => {
     if (bulkScheduling || schedulePlatforms.length === 0) return;
     setBulkScheduling(true);
@@ -355,7 +408,7 @@ export const BatchCreateView: React.FC<BatchCreateViewProps> = ({
           </h1>
           <p className="text-sm text-[#5C5F68] max-w-2xl leading-relaxed">
             Générez plusieurs Shorts variés en un clic : hooks et arcs narratifs adaptés à chaque
-            sujet, motion design dynamique (25 archétypes &amp; 225 illustrations), voix FR (1.10×),
+            sujet, motion design dynamique (22 primitives motion &amp; 215 scènes photo), voix FR (1.10×),
             rendu MP4 1080×1920 et planification échelonnée.
           </p>
         </div>
@@ -914,28 +967,57 @@ export const BatchCreateView: React.FC<BatchCreateViewProps> = ({
                   </h2>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {activeJob.status === 'running' ? (
                     <button
                       type="button"
                       disabled={cancelling}
                       onClick={() => void handleCancelJob(activeJob.id)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DC2626]/40 bg-white hover:bg-[#DC2626]/5 text-xs font-bold text-[#DC2626] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#DC2626]/40 bg-white hover:bg-[#DC2626]/5 text-xs font-bold text-[#DC2626] cursor-pointer whitespace-nowrap"
                     >
                       <Square className="w-3 h-3" />
                       Annuler le reste
                     </button>
                   ) : (
-                    activeJob.completedCount > 0 && (
+                    <>
+                      {activeJob.items.some((it) => it.step !== 'done') && (
+                        <button
+                          type="button"
+                          data-testid="retry-batch-btn"
+                          disabled={retryingJobId === activeJob.id}
+                          onClick={() => void handleRetryJob(activeJob.id)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#258EFF] hover:bg-[#14161B] disabled:opacity-60 text-xs font-bold text-white cursor-pointer whitespace-nowrap transition-colors"
+                        >
+                          {retryingJobId === activeJob.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <RotateCcw className="w-3.5 h-3.5" />
+                          )}
+                          Relancer
+                        </button>
+                      )}
+                      {activeJob.completedCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowPostScheduleBox((v) => !v)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#059669] hover:opacity-90 text-xs font-bold text-white cursor-pointer whitespace-nowrap"
+                        >
+                          <CalendarClock className="w-3.5 h-3.5" />
+                          Programmer le lot ({activeJob.completedCount})
+                        </button>
+                      )}
                       <button
                         type="button"
-                        onClick={() => setShowPostScheduleBox((v) => !v)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#059669] hover:opacity-90 text-xs font-bold text-white cursor-pointer"
+                        data-testid="delete-batch-btn"
+                        aria-label={`Supprimer le lot ${activeJob.id}`}
+                        disabled={deletingJobId === activeJob.id}
+                        onClick={() => void handleDeleteJob(activeJob.id)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E3DED3] bg-white hover:border-[#DC2626] hover:text-[#DC2626] disabled:opacity-50 text-xs font-semibold text-[#5C5F68] cursor-pointer whitespace-nowrap transition-colors"
                       >
-                        <CalendarClock className="w-3.5 h-3.5" />
-                        Programmer le lot ({activeJob.completedCount})
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Supprimer
                       </button>
-                    )
+                    </>
                   )}
                 </div>
               </div>
@@ -1145,33 +1227,70 @@ export const BatchCreateView: React.FC<BatchCreateViewProps> = ({
               <div className="space-y-1.5">
                 {jobs.map((j) => {
                   const selected = j.id === activeJob?.id;
+                  const statusTone =
+                    j.status === 'completed'
+                      ? 'bg-[#059669]/12 text-[#047857]'
+                      : j.status === 'running'
+                        ? 'bg-[#258EFF]/12 text-[#1D4ED8]'
+                        : j.status === 'failed'
+                          ? 'bg-[#DC2626]/12 text-[#B91C1C]'
+                          : 'bg-[#EAE7DF] text-[#5C5F68]';
+                  const statusText =
+                    j.status === 'completed'
+                      ? 'Terminé'
+                      : j.status === 'running'
+                        ? 'En cours'
+                        : j.status === 'failed'
+                          ? 'Échec'
+                          : j.status === 'partial'
+                            ? 'Partiel'
+                            : 'Annulé';
                   return (
-                    <button
+                    <div
                       key={j.id}
-                      type="button"
-                      onClick={() => setSelectedJobId(j.id)}
-                      className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl border text-left text-xs cursor-pointer transition-colors ${
+                      className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs transition-colors ${
                         selected
                           ? 'border-[#258EFF] bg-[#258EFF]/6'
                           : 'border-[#E3DED3] bg-white hover:border-[#14161B]/30'
                       }`}
                     >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Film className="w-3.5 h-3.5 text-[#5C5F68] shrink-0" />
-                        <span className="font-bold text-[#14161B] truncate">
-                          {j.totalCount} vidéo{j.totalCount > 1 ? 's' : ''} · {j.sourceMode.toUpperCase()}
+                      <button
+                        type="button"
+                        onClick={() => setSelectedJobId(j.id)}
+                        className="flex-1 min-w-0 flex items-center justify-between gap-3 text-left cursor-pointer"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Film className="w-3.5 h-3.5 text-[#5C5F68] shrink-0" />
+                          <span className="font-bold text-[#14161B] truncate">
+                            {j.totalCount} vidéo{j.totalCount > 1 ? 's' : ''} · {j.sourceMode.toUpperCase()}
+                          </span>
+                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${statusTone}`}>
+                            {statusText}
+                          </span>
+                        </div>
+                        <span className="font-mono text-[11px] text-[#5C5F68] tabular-nums shrink-0">
+                          {j.completedCount}/{j.totalCount} ·{' '}
+                          {new Date(j.createdAt).toLocaleDateString('fr-FR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
                         </span>
-                      </div>
-                      <span className="font-mono text-[11px] text-[#5C5F68] tabular-nums shrink-0">
-                        {j.completedCount}/{j.totalCount} ·{' '}
-                        {new Date(j.createdAt).toLocaleDateString('fr-FR', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    </button>
+                      </button>
+
+                      {j.status !== 'running' && (
+                        <button
+                          type="button"
+                          aria-label={`Supprimer le lot ${j.id}`}
+                          disabled={deletingJobId === j.id}
+                          onClick={() => void handleDeleteJob(j.id)}
+                          className="p-1.5 rounded-lg text-[#5C5F68] hover:text-[#DC2626] hover:bg-[#DC2626]/8 disabled:opacity-40 cursor-pointer shrink-0 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>

@@ -5,8 +5,10 @@ import type { SocialPlatform } from '../types/social';
 import {
   bulkScheduleBatchJob,
   cancelBatchJob,
+  deleteBatchJob,
   getBatchJob,
   listBatchJobs,
+  retryBatchJob,
   startBatchJob,
 } from './batchService';
 
@@ -65,6 +67,17 @@ export function createBatchRouter(port: number): express.Router {
     }
   });
 
+  router.post('/api/batch/jobs/:id/retry', (req: Request, res: Response) => {
+    try {
+      const job = retryBatchJob(req.params.id, port);
+      res.json({ job });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Impossible de relancer ce lot.',
+      });
+    }
+  });
+
   router.post('/api/batch/jobs/:id/cancel', (req: Request, res: Response) => {
     try {
       const job = cancelBatchJob(req.params.id);
@@ -72,6 +85,21 @@ export function createBatchRouter(port: number): express.Router {
     } catch (err) {
       res.status(404).json({
         error: err instanceof Error ? err.message : 'Lot introuvable.',
+      });
+    }
+  });
+
+  router.delete('/api/batch/jobs/:id', (req: Request, res: Response) => {
+    try {
+      const deleted = deleteBatchJob(req.params.id);
+      if (!deleted) {
+        res.status(404).json({ error: 'Lot introuvable.' });
+        return;
+      }
+      res.json({ success: true });
+    } catch (err) {
+      res.status(400).json({
+        error: err instanceof Error ? err.message : 'Impossible de supprimer ce lot.',
       });
     }
   });
