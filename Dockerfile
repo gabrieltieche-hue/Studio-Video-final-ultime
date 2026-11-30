@@ -12,6 +12,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Optional Treg CLI fallback (app also calls https://treg.to directly over HTTP)
 RUN curl -fsSL https://treg.to/install.sh | sh || true
+
+# yt-dlp standalone : la section Clipping télécharge les sources YouTube sans Python
+RUN curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux \
+    -o /usr/local/bin/yt-dlp \
+  && chmod +x /usr/local/bin/yt-dlp \
+  && /usr/local/bin/yt-dlp --version
 ENV PATH="/root/.local/bin:${PATH}"
 
 WORKDIR /app

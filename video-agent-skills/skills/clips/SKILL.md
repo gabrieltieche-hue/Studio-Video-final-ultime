@@ -133,6 +133,8 @@ ffmpeg -ss <start in seconds minus 0.5> -i "video-agent/takes/<source>-long.mp4"
 
 Each clip is now a take. Edit them one by one with the `short-editing` skill (its own folder `video-agent/edits/short-<slug>/`), in 9:16, with the plan's on-screen hook as the hook and its boards. The transcript of the long video is only a guide: short-editing transcribes each clip again for word-exact captions, and trims the 0.5 s margins to the word.
 
+Before rendering a batch, read `../clip-forge/SKILL.md`: it holds the hard rules that decide whether a clip is publishable (full-bleed 9:16 framing, safe zones, moderation-safe text and hashtags, 60 s+ for TikTok Creator Rewards, 3-word captions, measured voice priority). A clip that fails one of its blocking gates is not finished.
+
 - The engine is set up once (short-editing step 0); every clip after the first goes straight to transcription.
 - Several clips: say the total time first (about 1 minute of transcription plus 2 to 5 minutes of render per clip on a laptop). With sub-agents available, run one agent per clip, at most 2 at a time (renders share the machine); each one follows short-editing for its slug and nothing else.
 - A horizontal video is cropped to the center: if the speaker isn't in the middle (two people, a slide on the side), say so before editing.

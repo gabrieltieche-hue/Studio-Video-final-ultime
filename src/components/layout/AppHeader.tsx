@@ -4,12 +4,20 @@ import {
   Film,
   Layers,
   Mic,
+  Scissors,
   SlidersHorizontal,
   Sparkles,
   Video,
 } from 'lucide-react';
 
-export type StudioViewMode = 'player' | 'studio' | 'recorder' | 'research' | 'batch' | 'publish';
+export type StudioViewMode =
+  | 'player'
+  | 'studio'
+  | 'recorder'
+  | 'research'
+  | 'batch'
+  | 'clip'
+  | 'publish';
 
 interface AppHeaderProps {
   viewMode: StudioViewMode;
@@ -46,7 +54,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
         <nav
           aria-label="Modes du studio"
-          className="md:order-2 grid grid-cols-3 sm:grid-cols-6 md:inline-flex md:items-center gap-1 p-1 bg-[#EAE7DF] rounded-xl w-full md:w-auto"
+          className="md:order-2 grid grid-cols-3 sm:grid-cols-7 md:inline-flex md:items-center gap-1 p-1 bg-[#EAE7DF] rounded-xl w-full md:w-auto"
         >
           <button
             type="button"
@@ -121,6 +129,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span className="lg:hidden">Masse</span>
             <span className="hidden lg:inline">En masse</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="nav-clip-tab"
+            onClick={() => onSelectMode('clip')}
+            aria-pressed={viewMode === 'clip'}
+            className={`inline-flex items-center justify-center gap-1.5 px-2 lg:px-3 py-1.5 rounded-lg text-[11px] lg:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+              viewMode === 'clip'
+                ? 'bg-[#14161B] text-white shadow-sm'
+                : 'text-[#5C5F68] hover:text-[#14161B]'
+            }`}
+          >
+            <Scissors className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Clipping</span>
           </button>
 
           <button

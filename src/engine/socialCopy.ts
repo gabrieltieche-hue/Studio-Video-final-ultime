@@ -1,4 +1,5 @@
 import type { ShortProject } from '../types/studio';
+import { isBannedHashtag } from './clipRules';
 import type {
   PublishRoute,
   ScheduledPostItem,
@@ -55,7 +56,6 @@ export function truncateForYouTubeTitle(raw: string, maxLen = 60): string {
 
 export function sanitizeHashtags(rawTags: string[], fallbackCategory?: string): string[] {
   const seen = new Set<string>();
-  const banned = new Set(['fyp', 'pourtoi', 'foryou', 'viral', 'shorts']);
   const out: string[] = [];
 
   for (const tag of rawTags) {
@@ -65,7 +65,7 @@ export function sanitizeHashtags(rawTags: string[], fallbackCategory?: string): 
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-zA-Z0-9]/g, '')
       .toLowerCase();
-    if (!norm || norm.length < 2 || banned.has(norm) || seen.has(norm)) continue;
+    if (!norm || norm.length < 2 || isBannedHashtag(norm) || seen.has(norm)) continue;
     seen.add(norm);
     out.push(`#${norm}`);
     if (out.length >= 5) break;

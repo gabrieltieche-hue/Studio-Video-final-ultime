@@ -36,6 +36,7 @@ import {
 import { ShortStage } from './components/short/ShortStage';
 import { DynamicShortStage } from './components/short/DynamicShortStage';
 import { BatchCreateView } from './components/BatchCreateView';
+import { ClipCreateView } from './components/ClipCreateView';
 import { TopicResearchView } from './components/TopicResearchView';
 import { SocialPublishView } from './components/SocialPublishView';
 import { StudioWorkspace } from './components/studio/StudioWorkspace';
@@ -83,6 +84,7 @@ export default function App() {
     if (params.get('tab') === 'recorder') return 'recorder';
     if (params.get('tab') === 'research') return 'research';
     if (params.get('tab') === 'batch') return 'batch';
+    if (params.get('tab') === 'clip') return 'clip';
     if (params.get('tab') === 'publish') return 'publish';
     return 'player';
   });
@@ -1182,6 +1184,21 @@ export default function App() {
               setIsPlaying(false);
               void fetchWorkspace();
               setViewMode('publish');
+            }}
+          />
+        </main>
+      ) : viewMode === 'clip' ? (
+        <main className="flex-1">
+          <ClipCreateView
+            onOpenPublish={() => {
+              setIsPlaying(false);
+              void fetchWorkspace();
+              setViewMode('publish');
+            }}
+            onOpenProjectInPlayer={async (projId) => {
+              await fetchWorkspace(projId);
+              await handleActivateProject(projId);
+              setViewMode('player');
             }}
           />
         </main>

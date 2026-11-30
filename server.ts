@@ -24,6 +24,7 @@ import { seedFlagshipProjectIfMissing } from './src/server/seedFlagshipProject';
 import { createStudioRouter } from './src/server/studioRouter';
 import { createSocialRouter } from './src/server/socialRouter';
 import { createBatchRouter } from './src/server/batchRouter';
+import { createClipRouter } from './src/server/clipRouter';
 import { createSyncRouter } from './src/server/syncRouter';
 import { startSocialScheduler } from './src/server/socialPublisher';
 import { readTregSession, syncTregConnections } from './src/server/tregClient';
@@ -107,6 +108,7 @@ async function startServer() {
   app.use(createStudioRouter());
   app.use(createSocialRouter());
   app.use(createBatchRouter(PORT));
+  app.use(createClipRouter());
   app.use(createSyncRouter());
 
   // Read or download the live CSV table of researched & produced Shorts (video-agent/shorts-topics.csv)
