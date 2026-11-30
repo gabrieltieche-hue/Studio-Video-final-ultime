@@ -1,6 +1,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildClipCopy, dedupeRollingCues, parseVtt } from './clipService';
+import { buildClipCopy, dedupeRollingCues, parseVtt, ytDlpErrorMessage } from './clipService';
+
+test('une erreur anti-bot devient une action claire', () => {
+  const message = ytDlpErrorMessage(
+    new Error('ERROR: [youtube] abc: Sign in to confirm you’re not a bot.')
+  );
+  assert.match(message, /YTDLP_COOKIES_FILE/);
+  assert.match(message, /importe la vidéo/i);
+});
+
+test('une vidéo privée est expliquée sans jargon', () => {
+  assert.match(ytDlpErrorMessage(new Error('Private video')), /privée ou indisponible/);
+});
 
 test('une source importée ne fabrique pas de faux lien', () => {
   const copy = buildClipCopy({

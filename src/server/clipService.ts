@@ -160,6 +160,21 @@ function runCommand(
   });
 }
 
+/** Les erreurs yt-dlp brutes sont illisibles : on traduit en action concrète. */
+export function ytDlpErrorMessage(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  if (/Sign in to confirm|not a bot|cookies/i.test(raw)) {
+    return 'YouTube bloque ce serveur (vérification anti-bot). Ajoute un fichier de cookies via YTDLP_COOKIES_FILE, ou importe la vidéo en fichier avec ses sous-titres VTT.';
+  }
+  if (/Private video|Video unavailable|This video is not available/i.test(raw)) {
+    return 'Vidéo privée ou indisponible : elle ne peut pas être clippée.';
+  }
+  if (/HTTP Error 40[13]|Forbidden|Unauthorized/i.test(raw)) {
+    return 'La plateforme refuse l’accès à cette vidéo (403). Importe le fichier à la main.';
+  }
+  return `Lecture de la source impossible : ${raw.replace(/\s+/g, ' ').slice(0, 220)}`;
+}
+
 function ytDlpAuthArgs(): string[] {
   const args: string[] = [];
   const cookies = process.env.YTDLP_COOKIES_FILE;
@@ -266,18 +281,24 @@ export async function probeClipSource(rawUrl: string): Promise<ClipSourceInfo> {
       'yt-dlp est absent du serveur. Ajoute le binaire (Dockerfile) ou définis YTDLP_PATH.'
     );
   }
-  const { stdout } = await runCommand(
-    ytDlp,
-    [
-      '--dump-single-json',
-      '--no-warnings',
-      '--skip-download',
-      '--no-playlist',
-      ...ytDlpAuthArgs(),
-      rawUrl.trim(),
-    ],
-    180_000
-  );
+  let stdout = '';
+  try {
+    const result = await runCommand(
+      ytDlp,
+      [
+        '--dump-single-json',
+        '--no-warnings',
+        '--skip-download',
+        '--no-playlist',
+        ...ytDlpAuthArgs(),
+        rawUrl.trim(),
+      ],
+      180_000
+    );
+    stdout = result.stdout;
+  } catch (err) {
+    throw new Error(ytDlpErrorMessage(err));
+  }
   const info = JSON.parse(stdout) as YtDlpInfo;
   const durationSec = Number(info.duration) || 0;
   if (!durationSec) throw new Error('Durée de la source illisible.');
@@ -324,9 +345,10 @@ async function downloadSource(
 
   if (!cached) {
     onProgress('Téléchargement de la source en 1080p…');
-    await runCommand(
-      ytDlp,
-      [
+    try {
+      await runCommand(
+        ytDlp,
+        [
         '-f',
         'bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/b',
         '--merge-output-format',
@@ -336,15 +358,18 @@ async function downloadSource(
         '--write-auto-subs',
         '--sub-langs',
         'fr.*,en.*',
-        '--sub-format',
-        'vtt',
-        ...ytDlpAuthArgs(),
-        '-o',
-        path.join(CLIP_SOURCES_DIR, `${id}.%(ext)s`),
-        source.url,
-      ],
-      900_000
-    );
+          '--sub-format',
+          'vtt',
+          ...ytDlpAuthArgs(),
+          '-o',
+          path.join(CLIP_SOURCES_DIR, `${id}.%(ext)s`),
+          source.url,
+        ],
+        900_000
+      );
+    } catch (err) {
+      throw new Error(ytDlpErrorMessage(err));
+    }
   }
 
   if (!fs.existsSync(videoPath)) {
