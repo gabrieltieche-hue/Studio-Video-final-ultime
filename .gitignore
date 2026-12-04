@@ -12,3 +12,5 @@ storage/
 
 # Outils locaux de rendu (binaires ffmpeg/Chromium, non versionnés)
 .tools/
+.tmp_*
+bun.lock
