@@ -17,16 +17,16 @@ storage.initStorage();
 
 test('normalizeGitHubRepo accepts owner/repo and full HTTPS GitHub URLs', () => {
   assert.equal(
-    sync.normalizeGitHubRepo('https://github.com/gabrieltieche-hue/Studio-Video-final-ultime'),
-    'gabrieltieche-hue/Studio-Video-final-ultime'
+    sync.normalizeGitHubRepo('https://github.com/gabrieltieche-hue/studio-video-web'),
+    'gabrieltieche-hue/studio-video-web'
   );
   assert.equal(
-    sync.normalizeGitHubRepo('https://github.com/gabrieltieche-hue/Studio-Video-final-ultime.git'),
-    'gabrieltieche-hue/Studio-Video-final-ultime'
+    sync.normalizeGitHubRepo('https://github.com/gabrieltieche-hue/studio-video-web.git'),
+    'gabrieltieche-hue/studio-video-web'
   );
   assert.equal(
-    sync.normalizeGitHubRepo('gabrieltieche-hue/Studio-Video-final-ultime'),
-    'gabrieltieche-hue/Studio-Video-final-ultime'
+    sync.normalizeGitHubRepo('gabrieltieche-hue/studio-video-web'),
+    'gabrieltieche-hue/studio-video-web'
   );
   assert.equal(sync.normalizeGitHubRepo('not valid repo'), '');
 });
@@ -41,7 +41,7 @@ test('normalizeRailwayUrl validates HTTP/HTTPS origins and strips trailing slash
 
 test('saveSyncConfig and getPublicSyncStatus store config cleanly and redact raw tokens', () => {
   sync.saveSyncConfig({
-    githubRepo: 'https://github.com/gabrieltieche-hue/Studio-Video-final-ultime',
+    githubRepo: 'https://github.com/gabrieltieche-hue/studio-video-web',
     githubToken: 'github_pat_EXAMPLE_SECRET_TOKEN_9999',
     railwayUrl: 'https://studio-railway.up.railway.app/',
     syncSecret: 'shared-secret-123',
@@ -49,7 +49,7 @@ test('saveSyncConfig and getPublicSyncStatus store config cleanly and redact raw
   });
 
   const pub = sync.getPublicSyncStatus();
-  assert.equal(pub.githubRepo, 'gabrieltieche-hue/Studio-Video-final-ultime');
+  assert.equal(pub.githubRepo, 'gabrieltieche-hue/studio-video-web');
   assert.equal(pub.githubConnected, true);
   assert.equal(pub.railwayUrl, 'https://studio-railway.up.railway.app');
   assert.equal(pub.railwayConnected, true);

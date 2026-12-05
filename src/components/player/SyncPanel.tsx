@@ -179,7 +179,7 @@ export const SyncPanel: React.FC<SyncPanelProps> = ({
                 type="text"
                 value={githubRepoInput}
                 onChange={(e) => onChangeGithubRepoInput(e.target.value)}
-                placeholder="gabrieltieche-hue/Studio-Video-final-ultime"
+                placeholder="gabrieltieche-hue/studio-video-web"
                 className="w-full h-9 px-2.5 rounded-lg border border-[#E3DED3] bg-white font-mono text-[11px] text-[#14161B]"
               />
             </div>

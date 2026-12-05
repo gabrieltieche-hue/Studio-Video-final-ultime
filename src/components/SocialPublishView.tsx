@@ -673,7 +673,7 @@ export const SocialPublishView: React.FC<SocialPublishViewProps> = ({
                   <div className="font-bold">1. Déployer le dépôt sur Railway</div>
                   <p className="text-[#5C5F68]">
                     Dans Railway → <span className="font-semibold">Deploy from GitHub repo</span>{' '}
-                    → choisissez <span className="font-mono">Studio-Video-final-ultime</span>. Le{' '}
+                    → choisissez <span className="font-mono">studio-video-web</span>. Le{' '}
                     <span className="font-mono">Dockerfile</span> installe Node 22, Chromium et FFmpeg.
                   </p>
                   <a
